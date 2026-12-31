@@ -23,6 +23,7 @@ import sys
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from kana import KANA, add_kana, load_without_kana, save_both
+from pairs import MIRROR
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAMILY = "Open Mincho Mono Pixel"
@@ -172,6 +173,19 @@ def keep_distinct(regular, bold):
     return bold
 
 
+def columns(g):
+    """First and last inked column."""
+    cols = [x for row in g for x, v in enumerate(row) if v]
+    return min(cols), max(cols)
+
+
+def mirrored(g, middle):
+    """Flip left to right: column x becomes middle - x."""
+    assert columns(g)[1] <= middle, "ink outside the cell"
+    return [[row[middle - x] if 0 <= middle - x < len(row) else 0 for x in range(len(row))]
+            for row in g]
+
+
 def slant_steps(x_height, cap_height):
     """Return row_shift(height above baseline) for one bitmap size."""
     def distance(first):
@@ -265,8 +279,12 @@ def build(style):
         w, h, ascent = m.width, m.height, m.horiBearingY
         grids = {n: unpack(data[n].imageData, w, h) for n in table.names}
         if is_bold:
+            regular = grids
             grids = keep_distinct(grids, {n: embolden(g, chars.get(n, ""))
                                           for n, g in grids.items()})
+            for pair in MIRROR:                 # closing = opening, mirrored
+                a, b = (cmap[ord(c)] for c in pair)
+                grids[b] = mirrored(grids[a], columns(regular[a])[0] + columns(regular[b])[1])
         left = right = 0
         if is_italic:
             top = lambda c: ascent - min(y for y, row in enumerate(grids[cmap[ord(c)]]) if any(row))
