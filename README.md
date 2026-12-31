@@ -21,23 +21,25 @@ This project is not affiliated with or endorsed by Microsoft. "MS Mincho" is a M
 
 ## Comparison
 
-The original MS Mincho and the four styles of Open Mincho Mono Pixel at the same sizes. MS Mincho on the left shows `¥` for a backslash and makes some symbols two cells wide. It has no bold or italic of its own, so the left side imitates the ones that apps create. Open Mincho Mono looks the same as the regular Pixel style at these sizes.
+The original MS Mincho and the four styles of Open Mincho Mono Pixel at the same sizes. MS Mincho on the left shows `¥` for a backslash and makes some symbols two cells wide. It has no bold or italic of its own, so the left side imitates the ones that apps create. Open Mincho Mono looks the same as the Pixel font at these sizes.
 
 <img src="comparison-styles.png" width="980" alt="Original MS Mincho with imitated bold and italic on the left and the Open Mincho Mono Pixel styles on the right, from 11 to 22 pixels">
 
 ## Bold and italic
 
-Open Mincho Mono Pixel also comes in three more styles. Install them next to the regular font, and apps will use them for bold and italic text. As with the regular font, install either the `.ttf` or the `.ttc` of a style, not both.
+Both fonts also come in three more styles. Install them next to the regular font, and apps will use them for bold and italic text. As with the regular fonts, install either the `.ttf` or the `.ttc` of a style, not both.
 
-| Style | Files |
-|---|---|
-| **Bold** | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold.ttc) |
-| **Italic** | [.ttf](Open%20Mincho%20Mono%20Pixel%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Italic.ttc) |
-| **Bold Italic** | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttc) |
+| Style | Open Mincho Mono | Open Mincho Mono Pixel |
+|---|---|---|
+| **Bold** | [.ttf](Open%20Mincho%20Mono%20Bold.ttf) or [.ttc](Open%20Mincho%20Mono%20Bold.ttc) | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold.ttc) |
+| **Italic** | [.ttf](Open%20Mincho%20Mono%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Italic.ttc) | [.ttf](Open%20Mincho%20Mono%20Pixel%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Italic.ttc) |
+| **Bold Italic** | [.ttf](Open%20Mincho%20Mono%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Bold%20Italic.ttc) | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttc) |
 
-Every style has the same characters, letter width and line height as the regular font. Bold has two-pixel vertical strokes. Italic is a slanted version of the regular letters, so it can reach a pixel or two into the next cell, and some terminals may cut that off.
+Every style has the same characters, letter width and line height as its regular font. Bold has thicker vertical strokes: two pixels wide in the pixel sizes. Italic is a slanted version of the regular letters, so it can reach slightly into the next cell, and some terminals may cut that off.
 
-To rebuild the styles from the regular Pixel font, run [`tools/build_styles.py`](tools/build_styles.py).
+There is also a [comparison of the large, smooth sizes](comparison-smooth-styles.png) in all four styles.
+
+To rebuild the styles, run [`tools/build_styles.py`](tools/build_styles.py) for the Pixel font, then [`tools/build_smooth_styles.py`](tools/build_smooth_styles.py) for Open Mincho Mono.
 
 ## Using it
 

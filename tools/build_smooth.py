@@ -343,4 +343,5 @@ def main():
     print("built", len(order), "glyphs")
 
 
-main()
+if __name__ == "__main__":
+    main()
