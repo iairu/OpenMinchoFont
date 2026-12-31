@@ -9,19 +9,20 @@ Bold:   vertical strokes are widened, horizontal ones only a little. Dense
         letters get less, so that their inner gaps stay open.
 Italic: outlines are slanted by the same angle as the pixel sizes.
 
-Needs: fonttools skia-pathops ttfautohint-py
+Needs: fonttools skia-pathops ttfautohint-py pillow
 Usage: python3 tools/build_smooth_styles.py   (from the repository root)
 """
 import io
 import unicodedata
 
 from fontTools.pens.transformPen import TransformPen
-from fontTools.ttLib import TTCollection, TTFont, newTable
+from fontTools.ttLib import TTFont, newTable
 from pathops import Path
 from ttfautohint import StemWidthMode, ttfautohint
 
 from build_smooth import CAP, CELL, VERSION, XH, bounds, moved, to_glyph, widen
 from build_styles import SLANT, STYLES
+from kana import add_kana, load_without_kana, save_both
 
 FAMILY = "Open Mincho Mono"
 HEAVIER = 92           # units added to vertical strokes (2048 per em)
@@ -123,8 +124,8 @@ def embolden(path, char):
 
 def build(style):
     is_bold, is_italic = STYLES[style]
-    f = TTFont(f"{FAMILY} Pixel {style}.ttf", recalcTimestamp=False)
-    regular = TTFont(FAMILY + ".ttf")
+    f = load_without_kana(f"{FAMILY} Pixel {style}.ttf")
+    regular = load_without_kana(FAMILY + ".ttf")
     source, cmap = regular.getGlyphSet(), regular.getBestCmap()
     chars = {n: chr(u) for u, n in cmap.items()}
     glyf, hmtx = f["glyf"], f["hmtx"]
@@ -181,16 +182,14 @@ def build(style):
     for n in f["name"].names:
         if n.nameID in text:
             n.string = text[n.nameID]
+    add_kana(f)                                 # upright, regular weight
     return f
 
 
 def main():
     for style in STYLES:
         out = f"{FAMILY} {style}"
-        build(style).save(out + ".ttf")
-        c = TTCollection()
-        c.fonts = [TTFont(out + ".ttf", recalcTimestamp=False)]
-        c.save(out + ".ttc")
+        save_both(build(style), out + ".ttf")
         print("built", out)
 
 

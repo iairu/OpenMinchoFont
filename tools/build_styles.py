@@ -2,9 +2,11 @@
 """Build the Bold, Italic and Bold Italic styles of Open Mincho Mono Pixel.
 
 Everything is derived from "Open Mincho Mono Pixel.ttf" in the repository root; no
-other font is read. Needs fontTools:
+other font is read, except for the kana that kana.py adds to all four styles so
+that Windows uses the pixel sizes. Kana stay upright and in regular weight.
+The regular font is rewritten too, with its other characters unchanged:
 
-    pip install fonttools
+    pip install fonttools pillow
     python3 tools/build_styles.py
 
 Bold:   vertical strokes grow from one to two pixels, inwards where they would
@@ -19,10 +21,12 @@ import os
 import sys
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import TTCollection, TTFont
+
+from kana import KANA, add_kana, load_without_kana, save_both
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAMILY = "Open Mincho Mono Pixel"
+VERSION = "1.003"
 OUTLINE_PPEM = 16          # the outlines trace this bitmap size
 SLANT = 4                  # rows per pixel of slant
 THICKEN_DOWN = "-=+\u2013\u2014\u2212\u00f7\u00ac\u00b1\u00ad"
@@ -251,7 +255,7 @@ def trace(grid, ascent, left, unit):
 
 def build(style):
     is_bold, is_italic = STYLES[style]
-    font = TTFont(os.path.join(ROOT, FAMILY + ".ttf"), recalcTimestamp=False)
+    font = load_without_kana(os.path.join(ROOT, FAMILY + ".ttf"))
     cmap = font.getBestCmap()
     chars = {name: chr(code) for code, name in cmap.items()}
 
@@ -312,7 +316,7 @@ def build(style):
                           "one pixel in every four rows"}[style]
     ps = "OpenMinchoMonoPixel-" + style.replace(" ", "")
     names = font["name"]
-    version = names.getDebugName(5).split()[-1]
+    version = VERSION
     for rec in list(names.names):
         text = {1: FAMILY, 2: style, 3: f"{ps}-{version}-2026", 4: f"{FAMILY} {style}", 6: ps}.get(rec.nameID)
         if rec.nameID == 10:
@@ -323,15 +327,36 @@ def build(style):
     return font
 
 
+def finish(font):
+    """Set the version and add kana, with pixel outlines like the other characters."""
+    names = font["name"]
+    old = names.getDebugName(5).split()[-1]
+    for rec in names.names:
+        if rec.nameID in (3, 5):
+            rec.string = rec.toUnicode().replace(old, VERSION)
+    font["head"].fontRevision = float(VERSION)
+    add_kana(font)
+    cmap = font.getBestCmap()
+    for strike, data in zip(font["EBLC"].strikes, font["EBDT"].strikeData):
+        if strike.bitmapSizeTable.ppemY != OUTLINE_PPEM:
+            continue
+        m = strike.indexSubTables[-1].metrics
+        for u in KANA:
+            n = cmap[u]
+            grid = unpack(data[n].imageData, m.width, m.height)
+            g = font["glyf"][n] = trace(grid, m.horiBearingY, 0, font["head"].unitsPerEm // OUTLINE_PPEM)
+            g.recalcBounds(font["glyf"])
+            font["hmtx"][n] = (font["hmtx"][n][0], g.xMin if g.numberOfContours else 0)
+    return font
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else ROOT
-    for style in STYLES:
-        path = os.path.join(out, f"{FAMILY} {style}")
-        build(style).save(path + ".ttf")
-        collection = TTCollection()
-        collection.fonts = [TTFont(path + ".ttf", recalcTimestamp=False)]
-        collection.save(path + ".ttc")
-        print("built", path)
+    fonts = {"": load_without_kana(os.path.join(ROOT, FAMILY + ".ttf"))}
+    fonts.update((" " + style, build(style)) for style in STYLES)
+    for style, font in fonts.items():
+        save_both(finish(font), os.path.join(out, FAMILY + style + ".ttf"))
+        print("built", FAMILY + style)
 
 
 if __name__ == "__main__":
