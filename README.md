@@ -1,6 +1,6 @@
 # Open Mincho Mono
 
-A monospaced serif font made as an openly licensed stand-in for MS Mincho in English and Slovak text and code. Like MS Mincho, it is a crisp one-pixel-stroke pixel font at small sizes and has smooth outlines at large ones. It has a real backslash, and its symbols are all one cell wide.
+A monospaced serif font made as an openly licensed stand-in for MS Mincho in text and code. Since version 3 it covers European languages in Latin and Cyrillic letters, Vietnamese, Hindi, Japanese, Korean, and simplified and traditional Chinese. Like MS Mincho, it is a crisp one-pixel-stroke pixel font at small sizes and has smooth outlines at large ones. It has a real backslash, and its symbols are all one cell wide.
 
 ## Download
 
@@ -10,7 +10,7 @@ A monospaced serif font made as an openly licensed stand-in for MS Mincho in Eng
 | **Open Mincho Mono Crisp** | Pixel | Hard-edged pixels, drawn for each size up to 128 px | [.ttf](Open%20Mincho%20Mono%20Crisp.ttf) or [.ttc](Open%20Mincho%20Mono%20Crisp.ttc) |
 | **Open Mincho Mono Pixel** | Pixel | Strokes exactly one pixel wide at each size up to 128 px | [.ttf](Open%20Mincho%20Mono%20Pixel.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel.ttc) |
 
-The `.ttf` and `.ttc` of a font contain the same thing, so install only one. The three fonts have different names and can be installed together. Open Mincho Mono Crisp was called Open Mincho Mono up to version 1.001 and Open Mincho Mono Pixel up to 1.005, so remove those versions first. The current Open Mincho Mono Pixel is a new font that starts at version 2.000.
+The `.ttf` and `.ttc` of a font contain the same thing, so install only one. The three fonts have different names and can be installed together. Open Mincho Mono Crisp was called Open Mincho Mono up to version 1.001 and Open Mincho Mono Pixel up to 1.005, so remove those versions first. If you have any older version installed, remove it before you install this one. All twelve fonts are now version 3.000.
 
 ## No part of this font comes from MS Mincho
 
@@ -26,6 +26,19 @@ The original MS Mincho and the three Open Mincho Mono fonts at the same sizes, a
 
 <img src="comparison.png" width="1104" alt="Original MS Mincho, Open Mincho Mono, Open Mincho Mono Crisp and Open Mincho Mono Pixel side by side at 11, 12, 14, 16, 18, 20, 22, 24, 32 and 48 pixels">
 
+## Many languages
+
+The same test text in the original MS Mincho and in Open Mincho Mono. Grey boxes are characters that MS Mincho does not have.
+
+<img src="comparison-languages.png" width="1300" alt="Text in many languages in the original MS Mincho and in Open Mincho Mono at 12, 16, 20 and 32 pixels">
+
+[All twelve fonts with the same text](comparison-all-styles.png) are in another picture.
+
+- **Width:** Latin and Cyrillic letters and all symbols are one cell wide. Chinese characters, kana and Hangul are two cells wide. Halfwidth katakana are one cell wide. Hindi letters take one cell where they fit and two where they do not, and joined forms take as many as their parts need.
+- **Pixel sizes:** the letters of European languages and Vietnamese, and the symbols, follow the table above at every size. Hindi, Chinese characters, Hangul and halfwidth katakana are pixel-sharp from 11 to 22 px (Hindi also at 10 px) and smooth above that, **in the Crisp and Pixel fonts too**. Drawing some 39,000 characters for every size up to 128 px would take gigabytes.
+- **Chinese and Japanese shapes:** characters that both languages use have their Japanese shapes. Programs that know that a text is Chinese, such as browsers, get the Chinese shapes from the same font.
+- **Bold and italic:** all scripts are bolder in the bold styles. Since version 3 this includes kana, which used to stay regular. In the italic styles only Latin and Cyrillic letters are slanted, as is usual for the other scripts.
+
 ## Bold and italic
 
 All three fonts also come in three more styles. Install them next to the regular font, and apps will use them for bold and italic text. As with the regular fonts, install either the `.ttf` or the `.ttc` of a style, not both.
@@ -36,17 +49,17 @@ All three fonts also come in three more styles. Install them next to the regular
 | **Italic** | [.ttf](Open%20Mincho%20Mono%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Italic.ttc) | [.ttf](Open%20Mincho%20Mono%20Crisp%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Crisp%20Italic.ttc) | [.ttf](Open%20Mincho%20Mono%20Pixel%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Italic.ttc) |
 | **Bold Italic** | [.ttf](Open%20Mincho%20Mono%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Bold%20Italic.ttc) | [.ttf](Open%20Mincho%20Mono%20Crisp%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Crisp%20Bold%20Italic.ttc) | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttc) |
 
-Every style has the same characters, letter width and line height as its regular font. Bold has thicker vertical strokes: two pixels wide in the pixel sizes. Above 22 px, all bold strokes of the Pixel font are two pixels wide, except in a few crowded letters at the smallest of those sizes. Italic is a slanted version of the regular letters, so it can reach slightly into the next cell, and some terminals may cut that off.
+Every style has the same characters, cell width and line height as its regular font. Bold has thicker vertical strokes: two pixels wide in the pixel sizes. Above 22 px, all bold strokes of the Pixel font are two pixels wide, except in a few crowded letters at the smallest of those sizes. Italic is a slanted version of the regular letters, so it can reach slightly into the next cell, and some terminals may cut that off.
 
 There are also comparisons of the styles [from 11 to 22 px](comparison-styles.png), and at large sizes for [Open Mincho Mono](comparison-smooth-styles.png), which is smooth, and for [Open Mincho Mono Crisp](comparison-large-pixels.png) and [Open Mincho Mono Pixel](comparison-one-pixel.png), which are not.
 
-To rebuild everything, run [`tools/build_styles.py`](tools/build_styles.py), [`tools/build_smooth.py`](tools/build_smooth.py), [`tools/build_smooth_styles.py`](tools/build_smooth_styles.py), [`tools/build_large_pixels.py`](tools/build_large_pixels.py) and [`tools/build_one_pixel.py`](tools/build_one_pixel.py), in this order. The last two add the sizes above 22 px to the Crisp fonts and make the Pixel fonts from them. These fonts are 12 to 15 MB each because every size is stored.
+To rebuild everything, run [`tools/build_all.py`](tools/build_all.py). It runs the build steps in order, in a folder of its own. Open Mincho Mono files are about 36 MB, and Crisp and Pixel files about 65 MB, because those store the letters of every size.
 
 ## Using it
 
 - **Small sizes:** 11 to 22 px are pixel-sharp in all three fonts. The 10 px size is sans-serif.
 - **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Crisp has its own bitmaps for every size from 23 to 128 px, so one drawn pixel is always one screen pixel and edges are never smoothed. That is up to 96 pt at 100% display scaling. Open Mincho Mono Pixel covers the same sizes with strokes one pixel wide, so it looks lighter the larger it gets. Its dots are two pixels wide, or three in bold. Above 128 px, both use the smooth outlines.
-- **Languages:** English, Slovak, Czech and most Western European languages. All styles of the three fonts also have Japanese hiragana and katakana, two cells wide, because Windows only uses the pixel sizes of fonts that have them. Kana are always upright and in regular weight. There are no kanji.
+- **Symbols:** arrows, mathematical signs, box drawing, blocks, common shapes and check marks, and currency signs are all one cell wide. Emoji are not included.
 - **Smoothing:** some apps ignore the pixel sizes built into fonts. There, all three fonts look smooth at all sizes, unless smoothing is turned off in the app.
 
 ## Found a problem?
@@ -57,6 +70,8 @@ To rebuild everything, run [`tools/build_styles.py`](tools/build_styles.py), [`t
 
 The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 
+**Latin letters**
+
 | Size | Source | Licence | Obtained from |
 |---|---|---|---|
 | 11-14 px, and the smooth outlines above 22 px | [AR PL UMing](derivedFrom/uming) 0.2.20080216.2 | [Arphic Public License](derivedFrom/uming/license/english/ARPHICPL.TXT) | [Debian](https://deb.debian.org/debian/pool/main/f/fonts-arphic-uming/) |
@@ -65,18 +80,28 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 | 19-22 px | [Kappa 20](derivedFrom/kappa20) 0.396, some symbols from [Ayu 20](derivedFrom/ayu) | [Public domain](derivedFrom/kappa20/README) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-kappa20/) |
 | 10 px and some symbols | [misc-fixed](derivedFrom/misc-fixed) | [Public domain](derivedFrom/misc-fixed/COPYING) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-base/) |
 
+**Other scripts**
+
+| Characters | Source | Licence | Obtained from |
+|---|---|---|---|
+| Cyrillic | Up to 14 px [misc-fixed](derivedFrom/misc-fixed), 15 to 22 px drawn for this font, smooth outlines from [Hanazono Mincho](derivedFrom/hanazono) 20170904 | [Hanazono Font License](derivedFrom/hanazono/LICENSE.txt), which allows any use | [Debian](https://deb.debian.org/debian/pool/main/f/fonts-hanazono/) |
+| Japanese kanji | Smooth outlines from Hanazono Mincho; [Shinonome](derivedFrom/shinonome) 0.9.11 for 11-17 px, Ayu 18 for 18-19 px, Kappa 20 for 20-22 px | Hanazono Font License; [public domain](derivedFrom/shinonome/LICENSE) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-shinonome/) |
+| Other Chinese characters, bopomofo, fullwidth forms | AR PL UMing. Its outlines were fitted to the pixels at 18-22 px. A few characters that it lacks come from Hanazono Mincho | Arphic Public License | as above |
+| Hangul | [Baekmuk Batang](derivedFrom/baekmuk) 2.2 | [Permissive, notice required](BAEKMUK.txt) | [Debian](https://deb.debian.org/debian/pool/main/f/fonts-baekmuk/) |
+| Halfwidth katakana | Hanazono Mincho, Shinonome, Ayu 18, Kappa 20 | as above | as above |
+| Hindi (Devanagari) | Drawn for this font along the middle of the 24 px letters of [intlfonts](derivedFrom/intlfonts) 1.4.2 | Public domain, as marked in each file | [Debian](https://deb.debian.org/debian/pool/main/i/intlfonts/) |
+| Symbols, box drawing | Drawn for this font ([`tools/symbols.py`](tools/symbols.py)) | Arphic Public License | |
+
+Baekmuk Batang, Baekmuk Dotum, Baekmuk Gulim, and Baekmuk Headline are registered trademarks owned by Kim Jeong-Hwan.
+
 **Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. Above 22 px, the Crisp font draws kana from the outlines, and the Pixel font thins them to one-pixel lines.
 
-**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Crisp. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. For versions 1.004 and 2.002, brackets, braces, guillemets and straight quotes were repositioned at some sizes, so that pairs line up. For version 1.005 of the Crisp font, the outlines were replaced by those of Open Mincho Mono, and the sizes from 23 to 128 px were drawn from them. For Open Mincho Mono Pixel 2.000, the sizes from 23 to 128 px were drawn anew with one-pixel strokes ([`tools/strokes.py`](tools/strokes.py)), and the rest was kept from the Crisp font. The same notices are inside the font files.
-
-[`tools/pairs.py`](tools/pairs.py) lines up the pairs in the Crisp font's bitmaps. Run it before the other build scripts if you change that font.
-
-To rebuild Open Mincho Mono from the Crisp font and UMing, run [`tools/build_smooth.py`](tools/build_smooth.py).
+**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Crisp. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. For versions 1.004 and 2.002, brackets, braces, guillemets and straight quotes were repositioned at some sizes, so that pairs line up. For version 1.005 of the Crisp font, the outlines were replaced by those of Open Mincho Mono, and the sizes from 23 to 128 px were drawn from them. For Open Mincho Mono Pixel 2.000, the sizes from 23 to 128 px were drawn anew with one-pixel strokes ([`tools/strokes.py`](tools/strokes.py)), and the rest was kept from the Crisp font. For version 3.000, the letters of more languages, the other scripts in the table above and symbols were added, and kana were thickened in the bold styles. The same notices are inside the font files.
 
 ## Licence
 
 All three fonts are under the [Arphic Public License](ARPHICPL.TXT). You may use, change and share it. If you share it, include `ARPHICPL.TXT` unaltered. If you change it, note in the font how and when, and keep it under the same licence.
 
-The Latin letters at 15 and 16 px are based on a font that is Copyright 1989 by Sony Corp., so keep [Sony's permission notice](SONYPNTC.txt) with copies too. [`LICENSE`](LICENSE) contains both texts.
+The Latin letters at 15 and 16 px are based on a font that is Copyright 1989 by Sony Corp., so keep [Sony's permission notice](SONYPNTC.txt) with copies too. The Hangul is Copyright (c) 1986-2002 Kim Jeong-Hwan, so keep [its notice](BAEKMUK.txt) as well. The kanji and the smooth Cyrillic letters are from Hanazono Mincho, whose [licence](HANAZONO.txt) allows any use. [`LICENSE`](LICENSE) contains all four texts.
 
-The fonts in `derivedFrom` keep their own licences, linked in the table above.
+The fonts in `derivedFrom` keep their own licences, linked in the tables above.

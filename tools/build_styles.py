@@ -21,13 +21,15 @@ import os
 import sys
 
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib import TTFont
 
+from build_letters import BASE
 from kana import KANA, add_kana, load_without_kana, save_both
 from pairs import MIRROR
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAMILY = "Open Mincho Mono Crisp"
-VERSION = "1.006"
+VERSION = "3.000"
 OUTLINE_PPEM = 16          # the outlines trace this bitmap size
 SLANT = 4                  # rows per pixel of slant
 THICKEN_DOWN = "-=+\u2013\u2014\u2212\u00f7\u00ac\u00b1\u00ad"
@@ -161,15 +163,24 @@ def embolden(src, char):
     return g
 
 
-def keep_distinct(regular, bold):
-    """Undo growth in the rows that tell two characters apart, if they now match."""
-    names = list(bold)
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
+def keep_distinct(regular, bold, added):
+    """Undo growth in the rows that tell two characters apart, if they now match.
+
+    Characters added in version 3 give way to the older ones, which stay as they were.
+    """
+    names = sorted(bold, key=lambda n: n in added)
+    for i, b in enumerate(names):
+        for a in names[:i]:
+            if b in added and regular[a] == regular[b]:
+                bold[b] = [row[:] for row in bold[a]]
+                break
+        for a in names[:i]:
             if bold[a] == bold[b] and regular[a] != regular[b]:
                 for y, (p, q) in enumerate(zip(regular[a], regular[b])):
                     if p != q:
-                        bold[a][y], bold[b][y] = p[:], q[:]
+                        bold[b][y] = q[:]
+                        if a in added or b not in added:
+                            bold[a][y] = p[:]
     return bold
 
 
@@ -272,6 +283,7 @@ def build(style):
     font = load_without_kana(os.path.join(ROOT, FAMILY + ".ttf"))
     cmap = font.getBestCmap()
     chars = {name: chr(code) for code, name in cmap.items()}
+    older = set(TTFont(BASE).getBestCmap())
 
     for strike, data in zip(font["EBLC"].strikes, font["EBDT"].strikeData):
         table = strike.indexSubTables[0]
@@ -281,7 +293,8 @@ def build(style):
         if is_bold:
             regular = grids
             grids = keep_distinct(grids, {n: embolden(g, chars.get(n, ""))
-                                          for n, g in grids.items()})
+                                          for n, g in grids.items()},
+                                  {n for n, c in chars.items() if ord(c) not in older})
             for pair in MIRROR:                 # closing = opening, mirrored
                 a, b = (cmap[ord(c)] for c in pair)
                 grids[b] = mirrored(grids[a], columns(regular[a])[0] + columns(regular[b])[1])

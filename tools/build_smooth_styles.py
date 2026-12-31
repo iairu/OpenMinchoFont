@@ -10,7 +10,7 @@ Bold:   vertical strokes are widened, horizontal ones only a little. Dense
 Italic: outlines are slanted by the same angle as the pixel sizes.
 
 Needs: fonttools skia-pathops ttfautohint-py pillow
-Usage: python3 tools/build_smooth_styles.py   (from the repository root)
+Usage: python3 tools/build_smooth_styles.py   (in the build folder, see build_all.py)
 """
 import io
 import unicodedata
@@ -30,6 +30,7 @@ HEAVIER_FLAT = 22      # units added to horizontal strokes
 HEAVIER_BAR = 60       # the same for signs made only of horizontal strokes
 MIN_GAP = 84           # typical white to keep between strokes
 TIGHT = dict.fromkeys("%*\u2122\u00ae\u00a9@\u00a8\"\u201c\u201d\u201e\u00df\u00b6y\u00fd\u00ff", 40)  # small parts
+CROWDED = "\u0142\u0436\u0491"
 BARS = "-=+_\u00ac\u00ad\u00af\u00b1\u2013\u2014\u2212\u00f7"
 
 
@@ -101,11 +102,16 @@ def embolden(path, char):
     top = 9999
     if unicodedata.decomposition(char)[:1].isdigit():
         top = CAP if char.isupper() else XH
+    narrowest = TIGHT.get(char, MIN_GAP)
+    if char in CROWDED:                         # as heavy as other letters all the same
+        narrowest = -1
+    elif unicodedata.normalize("NFD", char)[0] in "y\u0443":
+        narrowest = 40
     pieces = len(list(path.contours))
     before = gaps(path)
     for extra in range(HEAVIER, 0, -4):
         wide = widen(path, extra)
-        if len(list(wide.contours)) != pieces:
+        if len(list(wide.contours)) != pieces and "\u0323" not in unicodedata.normalize("NFD", char):
             continue
         # Grow outwards by a third; the rest goes into the letter.
         width = min(b[2] - b[0] + extra / 3, max(CELL - 24, b[2] - b[0]))
@@ -116,7 +122,7 @@ def embolden(path, char):
         # Accents are left out, so that a letter keeps its weight with any accent.
         tight = sorted(min(g) if g else 0 for y, g in gaps(wide).items()
                        if before.get(y) and y < top)
-        if not tight or tight[len(tight) // 3] >= TIGHT.get(char, MIN_GAP):
+        if not tight or tight[len(tight) // 3] >= narrowest:
             return wide
     print(f"not widened: {char}")
     return path
