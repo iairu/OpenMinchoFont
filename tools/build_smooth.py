@@ -5,7 +5,7 @@ Bitmaps, metrics and character set come from "Open Mincho Mono Pixel.ttf".
 Outlines come from AR PL UMing (Arphic Public License), modified here.
 No MS Mincho data is read or used.
 
-Needs: fonttools skia-pathops ttfautohint-py
+Needs: fonttools skia-pathops ttfautohint-py pillow
 Usage: python3 tools/build_smooth.py   (from the repository root)
 """
 import io
@@ -15,14 +15,16 @@ from fontTools.pens.basePen import decomposeQuadraticSegment
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import TTCollection, TTFont, newTable
+from fontTools.ttLib import TTFont, newTable
 from pathops import Path, PathPen, op, PathOp
 from ttfautohint import StemWidthMode, ttfautohint
+
+from kana import add_kana, save_both
 
 PIXEL = "Open Mincho Mono Pixel.ttf"
 UMING = "derivedFrom/uming/uming.ttc"
 OUT = "Open Mincho Mono"
-VERSION = "2.000"
+VERSION = "2.001"
 
 CELL = 1024            # advance width, 2048 units per em
 BASE = 76              # UMing draws its Latin this far above the baseline (1024 em)
@@ -314,9 +316,10 @@ def main():
         if t in hinted:
             f[t] = hinted[t]
 
-    # Pixel sizes: grid-fit, unsmoothed bitmaps. Above 22 px: smooth.
+    # Pixel sizes: bitmaps, or plain grid-fitted smoothing in apps that ignore
+    # them. Above 22 px: symmetric smoothing too.
     gasp = newTable("gasp"); gasp.version = 1
-    gasp.gaspRange = {22: 0x0001, 0xFFFF: 0x000F}
+    gasp.gaspRange = {22: 0x0007, 0xFFFF: 0x000F}
     f["gasp"] = gasp
 
     f["OS/2"].sxHeight, f["OS/2"].sCapHeight = XH, CAP
@@ -338,8 +341,8 @@ def main():
     for n in f["name"].names:
         if n.nameID in names:
             n.string = names[n.nameID]
-    f.save(OUT + ".ttf")
-    c = TTCollection(); c.fonts = [TTFont(OUT + ".ttf")]; c.save(OUT + ".ttc")
+    add_kana(f)
+    save_both(f, OUT + ".ttf")
     print("built", len(order), "glyphs")
 
 
