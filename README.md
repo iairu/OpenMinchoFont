@@ -1,14 +1,21 @@
 # Open Mincho Mono
 
-A crisp, monospaced pixel font with one-pixel serif strokes, made as an openly licensed stand-in for MS Mincho in English and Slovak text and code. It has a real backslash, and its symbols are all one cell wide.
+A monospaced serif font made as an openly licensed stand-in for MS Mincho in English and Slovak text and code. Like MS Mincho, it is a crisp one-pixel-stroke pixel font at small sizes and has smooth outlines at large ones. It has a real backslash, and its symbols are all one cell wide.
 
-**Download:** [Open Mincho Mono.ttf](Open%20Mincho%20Mono.ttf) or [Open Mincho Mono.ttc](Open%20Mincho%20Mono.ttc). Both contain the same single font, so install only one.
+## Download
+
+| Font | Up to 22 px | Above 22 px | Files |
+|---|---|---|---|
+| **Open Mincho Mono** | Pixel | Smooth, like MS Mincho | [.ttf](Open%20Mincho%20Mono.ttf) or [.ttc](Open%20Mincho%20Mono.ttc) |
+| **Open Mincho Mono Pixel** | Pixel | Pixelated at every size | [.ttf](Open%20Mincho%20Mono%20Pixel.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel.ttc) |
+
+The `.ttf` and `.ttc` of a font contain the same thing, so install only one. The two fonts have different names and can be installed together. Up to version 1.001, the Pixel font was called Open Mincho Mono, so remove that version before installing the new one.
 
 ## No part of this font comes from MS Mincho
 
-**Open Mincho Mono contains no glyphs, bitmaps, outlines or any other data from the original MS Mincho.** Copying from or modifying MS Mincho would be against its licence and terms of use, so it was used only for visual comparison. No MS Mincho font file, original or modified, is in this repository.
+**Open Mincho Mono and Open Mincho Mono Pixel contain no glyphs, bitmaps, outlines or any other data from the original MS Mincho.** Copying from or modifying MS Mincho would be against its licence and terms of use, so it was used only for visual comparison. No MS Mincho font file, original or modified, is in this repository.
 
-The letterforms come from the open fonts in [`derivedFrom`](derivedFrom), and the remaining characters were redrawn or adjusted for this font. A few simple characters, such as `I` and `x`, look identical to MS Mincho at some sizes because a small pixel grid leaves few other ways to draw them.
+The letterforms come from the open fonts in [`derivedFrom`](derivedFrom), and the remaining characters were redrawn or adjusted for this font. A few simple characters, such as `I` and `x`, look identical to MS Mincho at some small sizes because a small pixel grid leaves few other ways to draw them.
 
 This project is not affiliated with or endorsed by Microsoft. "MS Mincho" is a Microsoft trademark, used here only to describe the comparison.
 
@@ -16,13 +23,18 @@ This project is not affiliated with or endorsed by Microsoft. "MS Mincho" is a M
 
 Both fonts at the same sizes. The original MS Mincho on the left shows `¥` for a backslash and makes several symbols two cells wide.
 
-<img src="comparison.png" width="920" alt="Original MS Mincho on the left and Open Mincho Mono on the right, at 11, 12, 14, 16, 18, 20 and 22 pixels">
+<img src="comparison.png" width="920" alt="Original MS Mincho on the left and Open Mincho Mono on the right, from 12 to 96 pixels">
 
 ## Using it
 
-- **Sizes:** 11 to 22 px are the best sizes. It is also sharp at 32 and 48 px. The 10 px size is sans-serif.
+- **Small sizes:** 11 to 22 px are pixel-sharp in both fonts. The 10 px size is sans-serif.
+- **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Pixel is sharpest at 32 and 48 px.
 - **Languages:** English, Slovak, Czech and most Western European languages. There are no Japanese characters.
-- **Smoothing:** some apps ignore pixel fonts and smooth all text. The font has not been tested on Windows yet.
+- **Smoothing:** some apps ignore the pixel sizes built into fonts. There, Open Mincho Mono looks smooth at small sizes too, so use Open Mincho Mono Pixel if you want pixels everywhere.
+
+## Found a problem?
+
+**If you notice any issues where Open Mincho doesn't properly adhere to your use-case inspired by the original Mincho font, please [open an issue](https://github.com/iairu/PatchedMincho/issues). This is an independent font, not affiliated with or endorsed by Microsoft. Please don't attach MS Mincho font files or characters copied from them.**
 
 ## What it is derived from
 
@@ -30,17 +42,19 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 
 | Size | Source | Licence | Obtained from |
 |---|---|---|---|
-| 11-14 px | [AR PL UMing](derivedFrom/uming) 0.2.20080216.2 | [Arphic Public License](derivedFrom/uming/license/english/ARPHICPL.TXT) | [Debian](https://deb.debian.org/debian/pool/main/f/fonts-arphic-uming/) |
+| 11-14 px, and the smooth outlines above 22 px | [AR PL UMing](derivedFrom/uming) 0.2.20080216.2 | [Arphic Public License](derivedFrom/uming/license/english/ARPHICPL.TXT) | [Debian](https://deb.debian.org/debian/pool/main/f/fonts-arphic-uming/) |
 | 15-16 px | [uni16m](derivedFrom/uni16m) 1.1 | [Unlicense](derivedFrom/uni16m/LICENSE), and [Sony's permission notice](derivedFrom/uni16m/LICENSE-Sony-8x16.txt) for its Latin letters | [bluebat/uni16m](https://github.com/bluebat/uni16m) |
 | 17-18 px | [Ayu 18](derivedFrom/ayu) 1.7a | [Public domain](derivedFrom/ayu/README.txt) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-ayu/) |
 | 19-22 px | [Kappa 20](derivedFrom/kappa20) 0.396, some symbols from [Ayu 20](derivedFrom/ayu) | [Public domain](derivedFrom/kappa20/README) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-kappa20/) |
 | 10 px and some symbols | [misc-fixed](derivedFrom/misc-fixed) | [Public domain](derivedFrom/misc-fixed/COPYING) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-base/) |
 
-**Changes made on 2026-12-31:** the sources were combined into one monospaced font. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. The same notice is inside the font file.
+**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Pixel. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. The same notices are inside the font files.
+
+To rebuild Open Mincho Mono from the Pixel font and UMing, run [`tools/build_smooth.py`](tools/build_smooth.py).
 
 ## Licence
 
-Open Mincho Mono is under the [Arphic Public License](ARPHICPL.TXT). You may use, change and share it. If you share it, include `ARPHICPL.TXT` unaltered. If you change it, note in the font how and when, and keep it under the same licence.
+Both fonts are under the [Arphic Public License](ARPHICPL.TXT). You may use, change and share it. If you share it, include `ARPHICPL.TXT` unaltered. If you change it, note in the font how and when, and keep it under the same licence.
 
 The Latin letters at 15 and 16 px are based on a font that is Copyright 1989 by Sony Corp., so keep [Sony's permission notice](SONYPNTC.txt) with copies too. [`LICENSE`](LICENSE) contains both texts.
 
