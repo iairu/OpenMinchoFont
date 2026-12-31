@@ -2,7 +2,7 @@
 
 A crisp, monospaced pixel font with one-pixel serif strokes, made as an openly licensed stand-in for MS Mincho in English and Slovak text and code. It has a real backslash, and its symbols are all one cell wide.
 
-**Download:** [Open Mincho Mono.ttf](Open%20Mincho%20Mono.ttf)
+**Download:** [Open Mincho Mono.ttf](Open%20Mincho%20Mono.ttf) or [Open Mincho Mono.ttc](Open%20Mincho%20Mono.ttc). Both contain the same single font, so install only one.
 
 ## No part of this font comes from MS Mincho
 
