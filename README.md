@@ -25,6 +25,24 @@ Both fonts at the same sizes. The original MS Mincho on the left shows `¥` for 
 
 <img src="comparison.png" width="920" alt="Original MS Mincho on the left and Open Mincho Mono on the right, from 12 to 96 pixels">
 
+## Bold and italic
+
+Open Mincho Mono Pixel also comes in three more styles. Install them next to the regular font, and apps will use them for bold and italic text. As with the regular font, install either the `.ttf` or the `.ttc` of a style, not both.
+
+| Style | Files |
+|---|---|
+| **Bold** | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold.ttc) |
+| **Italic** | [.ttf](Open%20Mincho%20Mono%20Pixel%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Italic.ttc) |
+| **Bold Italic** | [.ttf](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel%20Bold%20Italic.ttc) |
+
+Every style has the same characters, letter width and line height as the regular font. Bold has two-pixel vertical strokes. Italic is a slanted version of the regular letters, so it can reach a pixel or two into the next cell, and some terminals may cut that off.
+
+MS Mincho has no bold or italic of its own, so the left side imitates the ones that apps create:
+
+<img src="comparison-styles.png" width="980" alt="MS Mincho with imitated bold and italic on the left and the Open Mincho Mono Pixel styles on the right, from 11 to 22 pixels">
+
+To rebuild the styles from the regular Pixel font, run [`tools/build_styles.py`](tools/build_styles.py).
+
 ## Using it
 
 - **Small sizes:** 11 to 22 px are pixel-sharp in both fonts. The 10 px size is sans-serif.
