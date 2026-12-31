@@ -8,7 +8,7 @@ follow the middle of their UMing outlines. Sizes without bitmaps use the outline
 the Crisp font. No MS Mincho data is read or used.
 
 Run it after build_large_pixels.py. Needs: fonttools freetype-py numpy
-Usage: python3 tools/build_one_pixel.py   (from the repository root)
+Usage: python3 tools/build_one_pixel.py   (in the build folder, see build_all.py)
 """
 import math
 import re
@@ -22,26 +22,54 @@ from fontTools.ttLib import TTFont
 from build_large_pixels import LARGEST, MIRRORED, SLANT, STYLES, TURNED, X_HEIGHT, add_strike, crop
 from kana import KANA, LARGE_NOTICE, LARGEST_DRAWN, drop_large_sizes, save_both
 from strokes import MARKS, S, changed
+from strokes_world import SAME
 
 FAMILY, SOURCE = "Open Mincho Mono Pixel", "Open Mincho Mono Crisp"
-VERSION = "2.000"                               # above every font that had this name before
-NOTICE = (" Open Mincho Mono Pixel 2.000, made 2026-12-31 from Open Mincho Mono Crisp: bitmaps from 23 to "
+VERSION = "3.000"                               # above every font that had this name before
+NOTICE = (" Open Mincho Mono Pixel 3.000, made 2026-12-31 from Open Mincho Mono Crisp: bitmaps from 23 to "
           "128 px redrawn with strokes one pixel thick (two in bold), along new centre lines; kana along the "
           "middle of their outlines. Other bitmaps and the outlines are unchanged.")
 SERIF = 14
 KANA_PPEM = 192                                 # size at which the middle of kana is found
 
 
+BELOW = "\u0323\u0326\u0327\u0328\u0331"
+
+
 def drawing(char):
+    """Centre lines of any character; accented letters are put together here."""
     if char in S:
         return S[char]
     base, *marks = unicodedata.normalize("NFD", char)
-    lift = 38 if base.isupper() or base == "l" else 0
-    base = "\u0131" if base == "i" and marks[0] != "\u0327" else base
-    out = S[base]
+    if marks[0] == "\u031b":                    # the horned letters are drawn whole
+        base = unicodedata.normalize("NFC", base + marks.pop(0))
+    if char == "\u0123":                        # the comma of this letter stands above it
+        return S["g"] + "| 56,132 q:44,122 46,108"
+    upper = base.isupper()
+    above = [m for m in marks if m not in BELOW]
+    if base in SAME:
+        base = SAME[base]
+    out = S["\u0131" if base == "i" and above else base]
+    if base == "j" and above:
+        out = out.replace("; *70,118", "")
+    lift = 38 if upper or base in "bdhkl" and len(base) == 1 else 0
+    if len(above) == 2 and upper:               # a shorter capital under two accents
+        out, lift = changed(out, sy=.76), 5
     for m in marks:
-        dy = 0 if m == "\u0327" else lift - 4 if m == "\u030a" and lift else lift
-        out += ("; " if m == "\u0327" else "| ") + changed(MARKS[m], dy=dy)
+        if m == "\u0328":
+            out += "; " + MARKS.get(m + base, MARKS["\u0328a"])
+        elif m in BELOW:
+            if m == "\u0327" and base in "GKLNRklnr":
+                m = "\u0326"                    # a comma in Latvian
+            aside = 34 if m == "\u0323" and base == "y" else 0
+            out += ("; " if m == "\u0327" else "| ") + changed(MARKS[m], dx=aside)
+        else:
+            second = m == above[-1] and len(above) == 2
+            dy = (38 if second else lift) - (4 if m == "\u030a" and lift else 0)
+            mark = MARKS[m]
+            if len(above) == 2 and second and above[0] in "\u0302\u0306" and m in "\u0300\u0301\u0309":
+                mark = changed(mark, dx=22)     # the tone stands at the upper right
+            out += "| " + changed(mark, dy=dy)
     return out
 
 
@@ -178,11 +206,11 @@ class LinePen:
         return full
 
     def draw(self, char):
-        if ord(char) in KANA:                   # upright and regular in every style
+        if ord(char) in KANA:                   # upright in every style
             s = self.ppem / KANA_PPEM
-            return {p for line in self.kana[char]
+            return self.thick({p for line in self.kana[char]
                     for p in walk(q for a, b in zip(line, line[1:])
-                                  for q in curve([v * s for v in a], "-", [v * s for v in b]))}
+                                  for q in curve([v * s for v in a], "-", [v * s for v in b]))})
         if char == "\uffff":
             char = "\u25a1"
         if char == "\u25a1":

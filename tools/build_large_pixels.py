@@ -13,7 +13,7 @@ No MS Mincho data is read or used.
 
 Run it last, after build_styles.py, build_smooth.py and build_smooth_styles.py.
 Needs: fonttools freetype-py
-Usage: python3 tools/build_large_pixels.py   (from the repository root)
+Usage: python3 tools/build_large_pixels.py   (in the build folder, see build_all.py)
 """
 import copy
 import math
@@ -30,7 +30,7 @@ from fontTools.ttLib.tables.E_B_L_C_ import eblc_index_sub_table_1
 from kana import KANA, LARGE_NOTICE, LARGEST_DRAWN, drop_large_sizes, save_both
 
 STYLES = ["", " Bold", " Italic", " Bold Italic"]
-VERSION = "1.006"
+VERSION = "3.000"
 LARGEST = 128
 MONO = (freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_MONO
         | freetype.FT_LOAD_NO_BITMAP | freetype.FT_LOAD_FORCE_AUTOHINT)

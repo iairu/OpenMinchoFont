@@ -6,10 +6,11 @@ Outlines come from AR PL UMing (Arphic Public License), modified here.
 No MS Mincho data is read or used.
 
 Needs: fonttools skia-pathops ttfautohint-py pillow
-Usage: python3 tools/build_smooth.py   (from the repository root)
+Usage: python3 tools/build_smooth.py   (in the build folder, see build_all.py)
 """
 import io
 import math
+import unicodedata
 from fontTools.misc.bezierTools import splitQuadraticAtT
 from fontTools.pens.basePen import decomposeQuadraticSegment
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
@@ -21,11 +22,13 @@ from ttfautohint import StemWidthMode, ttfautohint
 
 from kana import add_kana, load_without_kana, save_both
 from pairs import MIRROR
+from strokes_world import LETTERS, SAME
 
 PIXEL = "Open Mincho Mono Crisp.ttf"
 UMING = "derivedFrom/uming/uming.ttc"
+HANAZONO = "derivedFrom/hanazono/HanaMinA.ttf"  # Cyrillic
 OUT = "Open Mincho Mono"
-VERSION = "2.002"
+VERSION = "3.000"
 
 CELL = 1024            # advance width, 2048 units per em
 BASE = 76              # UMing draws its Latin this far above the baseline (1024 em)
@@ -159,6 +162,8 @@ def um_path(name, d=BOLDER, dx=0, dy=0):
                 mark = short_cedilla(mark)
             elif bounds(mark)[3] > CAP_MARK_TOP:
                 mark = moved(mark, dy=CAP_MARK_TOP - bounds(mark)[3])
+            elif bounds(mark)[1] < -300 and bounds(mark)[3] < 0:             # the dot below
+                mark = moved(mark, dy=-300 - bounds(mark)[1])
             parts.append(mark)
         return union(*parts)
     raw = DecomposingRecordingPen(ugs)
@@ -172,6 +177,52 @@ def um_path(name, d=BOLDER, dx=0, dy=0):
 
 def U(ch, d=BOLDER):
     return um_path(ucm[ord(ch)], d)
+
+
+hana = TTFont(HANAZONO)
+hgs, hcm = hana.getGlyphSet(), hana.getBestCmap()
+HANA_BASE, HANA_XH, HANA_CAP = 25, 473, 747     # its baseline, x-height and cap height (1024 em)
+
+
+def hana_path(ch):
+    """A Cyrillic letter of Hanazono Mincho, brought to the height and weight of the Latin ones."""
+    sy = XH / HANA_XH if ch.islower() else CAP / HANA_CAP
+    raw = DecomposingRecordingPen(hgs)
+    hgs[hcm[ord(ch)]].draw(raw)
+    p = Path()
+    raw.replay(TransformPen(p.getPen(glyphSet=None), (SX, 0, 0, sy, 26, -HANA_BASE * sy)))
+    p.simplify(fix_winding=True, clockwise=True)
+    return widen(p, HANA_WEIGHT)
+
+
+HANA_WEIGHT = -8
+
+
+def letter(ch):
+    """Letters that UMing lacks: Cyrillic, and Latin ones made from their parts."""
+    ch = SAME.get(ch, ch)
+    if ord(ch) in ucm and not 0x400 <= ord(ch) < 0x500:     # its Cyrillic is two cells wide
+        return U(ch)
+    if ch in LETTERS:
+        return hana_path(ch)
+    return composed(ch)
+
+
+def composed(ch):
+    base, *marks = unicodedata.normalize("NFD", ch)
+    upper = base.isupper()
+    if base in "\u0456\u0458":
+        base = "\u0131"
+    out = letter(base)
+    for m in marks:                             # as high as on the Latin letters
+        like = {"\u0306": "\u0102\u0103", "\u0308": "\u00cb\u00eb", "\u0301": "\u00c9\u00e9",
+                "\u0300": "\u00c8\u00e8"}[m][not upper]
+        plain = unicodedata.normalize("NFD", like)[0]
+        mark = op(U(like), rect(-500, -500, 1500, (CAP if upper else XH) + 24), PathOp.DIFFERENCE,
+                  fix_winding=True)
+        b, c = bounds(U(plain)), bounds(out)
+        out = union(out, moved(mark, dx=(c[0] + c[2] - b[0] - b[2]) / 2))
+    return out
 
 
 def centred(p, cx=CELL / 2):
@@ -279,7 +330,7 @@ def main():
         ch = chr(u)
         if u in (0x20, 0xA0):
             continue
-        p = S.get(ch) or U(ch)
+        p = S.get(ch) or letter(ch)
         b = bounds(p)
         # Keep every glyph inside its own cell and the line.
         if b[2] - b[0] > CELL:

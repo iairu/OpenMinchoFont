@@ -16,11 +16,15 @@ import copy
 import os
 import sys
 
+import numpy as np
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTCollection, TTFont
 from fontTools.ttLib.tables.E_B_D_T_ import ebdt_bitmap_format_5
+from fontTools.ttLib.tables._g_l_y_f import Glyph
 from PIL import Image, ImageDraw, ImageFont
+
+from wide_sources import Tracer, bolder
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "derivedFrom")
 UMING = os.path.join(SRC, "uming", "uming.ttc")
@@ -94,6 +98,8 @@ def add_kana(f):
         return
     um = TTFont(UMING, fontNumber=0)
     ugs, ucm = um.getGlyphSet(), um.getBestCmap()
+    bold = f["head"].macStyle & 1               # since version 3: as bold as the kanji
+    tracer = Tracer(UMING)
     order = list(f.getGlyphOrder())
     names = ["uni%04X" % u for u in KANA]
     f.setGlyphOrder(order + names)
@@ -102,6 +108,9 @@ def add_kana(f):
         pen = TTGlyphPen(None)
         ugs[ucm[u]].draw(TransformPen(pen, (2, 0, 0, 2, 0, 0)))
         g = glyf.glyphs[n] = pen.glyph()
+        if bold and g.numberOfContours:
+            g = glyf.glyphs[n] = Glyph(tracer.glyph(u, True)[0])
+            g.expand(glyf)
         g.recalcBounds(glyf)
         hmtx.metrics[n] = (WIDE, g.xMin if g.numberOfContours else 0)
     for t in f["cmap"].tables:
@@ -128,6 +137,8 @@ def add_kana(f):
         for u, n in zip(KANA, names):
             im = Image.new("1", (m.width, m.height))
             im.paste(src[size][u], (dx, dy))
+            if bold:
+                im = Image.fromarray(bolder(np.array(im)))
             bits = "".join("1" if p else "0" for p in im.tobytes("raw", "L"))
             bits += "0" * (-len(bits) % 8)
             g = data[n] = ebdt_bitmap_format_5(b"", f)
