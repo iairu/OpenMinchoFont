@@ -32,10 +32,11 @@ The same test text in the original MS Mincho and in Open Mincho Mono. Grey boxes
 
 <img src="comparison-languages.png" width="1300" alt="Text in many languages in the original MS Mincho and in Open Mincho Mono at 12, 16, 20 and 32 pixels">
 
-[All twelve fonts with the same text](comparison-all-styles.png) are in another picture.
+[All twelve fonts with the same text](comparison-all-styles.png) are in another picture, and [the original MS Mincho and the Pixel font at larger sizes](comparison-pixel-languages.png) in a third.
 
 - **Width:** Latin and Cyrillic letters and all symbols are one cell wide. Chinese characters, kana and Hangul are two cells wide. Halfwidth katakana are one cell wide. Hindi letters take one cell where they fit and two where they do not, and joined forms take as many as their parts need.
-- **Pixel sizes:** the letters of European languages and Vietnamese, and the symbols, follow the table above at every size. Hindi, Chinese characters, Hangul and halfwidth katakana are pixel-sharp from 11 to 22 px (Hindi also at 10 px) and smooth above that, **in the Crisp and Pixel fonts too**. Drawing some 39,000 characters for every size up to 128 px would take gigabytes.
+- **Pixel sizes:** the letters of European languages and Vietnamese, and the symbols, follow the table above at every size. Hindi, Chinese characters, Hangul and halfwidth katakana are pixel-sharp from 11 to 22 px (Hindi also at 10 px). Above that, **the Pixel font draws them with one-pixel strokes** (two in bold), like its letters, while **the Crisp font shows them smooth**.
+- **How the Pixel font does it:** storing some 39,000 characters for every size up to 128 px would take gigabytes. So the Pixel font stores those from 24 to 33 px, and for the other sizes it has the middle lines of the strokes, with instructions inside the font that make each stroke exactly one pixel wide. An app that ignores such instructions, as macOS does, shows thin strokes with soft edges instead.
 - **Chinese and Japanese shapes:** characters that both languages use have their Japanese shapes. Programs that know that a text is Chinese, such as browsers, get the Chinese shapes from the same font.
 - **Bold and italic:** all scripts are bolder in the bold styles. Since version 3 this includes kana, which used to stay regular. In the italic styles only Latin and Cyrillic letters are slanted, as is usual for the other scripts.
 
@@ -53,12 +54,12 @@ Every style has the same characters, cell width and line height as its regular f
 
 There are also comparisons of the styles [from 11 to 22 px](comparison-styles.png), and at large sizes for [Open Mincho Mono](comparison-smooth-styles.png), which is smooth, and for [Open Mincho Mono Crisp](comparison-large-pixels.png) and [Open Mincho Mono Pixel](comparison-one-pixel.png), which are not.
 
-To rebuild everything, run [`tools/build_all.py`](tools/build_all.py). It runs the build steps in order, in a folder of its own. Open Mincho Mono files are about 36 MB, and Crisp and Pixel files about 65 MB, because those store the letters of every size.
+To rebuild everything, run [`tools/build_all.py`](tools/build_all.py). It runs the build steps in order, in a folder of its own. Open Mincho Mono files are about 36 MB, and Crisp files about 65 MB and Pixel files about 90 MB, because those store the letters of every size.
 
 ## Using it
 
 - **Small sizes:** 11 to 22 px are pixel-sharp in all three fonts. The 10 px size is sans-serif.
-- **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Crisp has its own bitmaps for every size from 23 to 128 px, so one drawn pixel is always one screen pixel and edges are never smoothed. That is up to 96 pt at 100% display scaling. Open Mincho Mono Pixel covers the same sizes with strokes one pixel wide, so it looks lighter the larger it gets. Its dots are two pixels wide, or three in bold. Above 128 px, both use the smooth outlines.
+- **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Crisp has its own bitmaps for every size from 23 to 128 px, so one drawn pixel is always one screen pixel and edges are never smoothed. That is up to 96 pt at 100% display scaling. Open Mincho Mono Pixel covers the same sizes with strokes one pixel wide, so it looks lighter the larger it gets. Its dots are two pixels wide, or three in bold. Above 128 px, both use the smooth outlines, except that the Pixel font keeps the thin strokes of Chinese characters, Hangul, Hindi and halfwidth katakana.
 - **Symbols:** arrows, mathematical signs, box drawing, blocks, common shapes and check marks, and currency signs are all one cell wide. Emoji are not included.
 - **Smoothing:** some apps ignore the pixel sizes built into fonts. There, all three fonts look smooth at all sizes, unless smoothing is turned off in the app.
 
@@ -94,9 +95,9 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 
 Baekmuk Batang, Baekmuk Dotum, Baekmuk Gulim, and Baekmuk Headline are registered trademarks owned by Kim Jeong-Hwan.
 
-**Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. Above 22 px, the Crisp font draws kana from the outlines, and the Pixel font thins them to one-pixel lines.
+**Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. Above 22 px, the Crisp font draws kana from the outlines, and the Pixel font thins them to one-pixel lines, as it does with all other scripts.
 
-**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Crisp. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. For versions 1.004 and 2.002, brackets, braces, guillemets and straight quotes were repositioned at some sizes, so that pairs line up. For version 1.005 of the Crisp font, the outlines were replaced by those of Open Mincho Mono, and the sizes from 23 to 128 px were drawn from them. For Open Mincho Mono Pixel 2.000, the sizes from 23 to 128 px were drawn anew with one-pixel strokes ([`tools/strokes.py`](tools/strokes.py)), and the rest was kept from the Crisp font. For version 3.000, the letters of more languages, the other scripts in the table above and symbols were added, and kana were thickened in the bold styles. The same notices are inside the font files.
+**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Crisp. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. For versions 1.004 and 2.002, brackets, braces, guillemets and straight quotes were repositioned at some sizes, so that pairs line up. For version 1.005 of the Crisp font, the outlines were replaced by those of Open Mincho Mono, and the sizes from 23 to 128 px were drawn from them. For Open Mincho Mono Pixel 2.000, the sizes from 23 to 128 px were drawn anew with one-pixel strokes ([`tools/strokes.py`](tools/strokes.py)), and the rest was kept from the Crisp font. For version 3.000, the letters of more languages, the other scripts in the table above and symbols were added, and kana were thickened in the bold styles. In the Pixel font, the strokes of the added scripts were thinned to one pixel above 22 px ([`tools/skeletons.py`](tools/skeletons.py)). The same notices are inside the font files.
 
 ## Licence
 

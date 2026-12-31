@@ -12,6 +12,7 @@ import numpy as np
 from pathops import LineCap, LineJoin, Path, PathOp, op
 
 from build_one_pixel import chains, curve, simpler, thin, walk
+from skeletons import straight
 
 SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "derivedFrom", "intlfonts")
 ROWS, ASCENT = 27, 22                           # of the source, for a cell of 12 x 24
@@ -159,6 +160,7 @@ def joined(text):
     return "deva_" + "_".join(f"{ord(c):04X}" for c in text.split())
 
 
+STORED = 64                                     # the Pixel fonts store pictures up to this size
 HEADLINE = 13.0                                 # height of the headline's middle, in source pixels
 
 
@@ -280,9 +282,9 @@ def TransformTo(path, sx, dx):
     return TransformPen(path.getPen(glyphSet=None), (sx, 0, 0, 1, dx, 0))
 
 
-def pixels(name, ppem, cell, height, ascent, bold):
+def pixels(name, ppem, cell, height, ascent, bold, square=False):  # square: above 22 px
     """The glyph as a picture of whole cells, drawn with a one-pixel pen."""
-    parts, w = LINES[name]
+    parts, w = (TIDY if square else LINES)[name]
     cells = w // 12
     s = ppem / 24
     ink = set()
@@ -304,6 +306,9 @@ def pixels(name, ppem, cell, height, ascent, bold):
             ink |= set(walk(curve(place(a), how, place(b))))
     if PLAN[name][1] == 3:                      # its headline ends with the cell
         ink = {(x, y) for x, y in ink if y != head or cell <= x < 2 * cell}
+    if bold and square:                         # large sizes: two pixels in all directions
+        ink = {(x + i, y + j) for x, y in ink for i in (0, 1) for j in (0, 1)}
+        bold = False
     im = np.zeros((height, cells * cell), bool)
     for x, y in ink:
         row = ascent - 1 - y
@@ -322,16 +327,92 @@ PLAN = plan()
 LINES = {name: lines(im) for name, (im, _) in PLAN.items()}
 
 
-def groups(bold, strikes, Group, from_path):
-    """One group for each width: one cell, two cells, marks for one and for two."""
+CRESCENT = {name: 6 if cells == 0 else 17 for name, (_, cells) in PLAN.items() if name.split(".")[0] == "uni0901"}
+MARK_NAMES = {name for name, (_, cells) in PLAN.items() if cells <= 0}
+
+
+def tidied(name):
+    """The centre lines for sizes above 22 px: pieces of one stroke stand in line, and the headline
+    reaches the edges of the cell."""
+    parts, w = LINES[name]
+    cells = PLAN[name][1]
+    lo, hi = (12, 24) if cells == 3 else (0, w)
+    knots, out, dots = [], [], []
+    if name in CRESCENT:                        # too small in the source to follow
+        mid = CRESCENT[name]
+        parts = [[(mid - 3.5, 18.6), (mid - 2, 16.4), (mid + 2, 16.4), (mid + 3.5, 18.6)], [(mid, 19), (mid, 19.4)]]
+    if name in MARK_NAMES:
+        parts = [[(min(max(x, 0), w), y) for x, y in line] for line in parts]
+    for line in parts:
+        x, y = zip(*line)
+        ends = {line[0], line[-1]}
+        if max(x) - min(x) < 3 and max(y) - min(y) < 3 and not any(
+                math.dist(p, q) < 1 for p in ends for other in parts if other is not line for q in other):
+            x, y = (max(x) + min(x)) / 2, (max(y) + min(y)) / 2
+            dots += [[(x - .4, y + i * .16), (x + .4, y + i * .16)] for i in range(-3, 4)]
+            continue
+        new = []                                # ends that nearly meet, meet
+        for i, (x, y) in enumerate(line):
+            if i in (0, len(line) - 1):
+                near = [k for k in knots if abs(k[0] - x) < 1 and abs(k[1] - y) < 1]
+                x, y = near[0] if near else (x, y)
+                if not near:
+                    knots.append((x, y))
+            new.append((x, y))
+        line = new
+        for end, near in ((0, 1), (-1, -2)):    # feet of stems stand upright
+            (x, y), (x1, y1) = line[end], line[near]
+            if y < 2 and abs(x - x1) < 1.3 and y1 - y > 2:
+                line = [*line[:-1], (x1, y)] if end else [(x1, y), *line[1:]]
+        out.append(line)
+    out = [[(x / 8, y / 8) for x, y in line] for line in straight([[(x * 8, y * 8) for x, y in li] for li in out])]
+    for line in out:
+        level = all(abs(y - HEADLINE) < .8 for _, y in line)
+        for i, (x, y) in enumerate(line):
+            if abs(y - HEADLINE) < .8:
+                if level and i in (0, len(line) - 1):
+                    x = lo if x < lo + 1.6 else hi if x > hi - 1.6 else x
+                line[i] = x, HEADLINE
+    return out + dots, w
+
+
+TIDY = {name: tidied(name) for name in PLAN}
+
+
+def skeleton(name):
+    """The centre lines with straight pieces, 2048 units per em, for the Pixel fonts."""
+    cells = PLAN[name][1]
+    parts, w = TIDY[name]
+    back = {0: 1024, 3: 1024, -2: 2048}.get(cells, 0)
+    out = []
+    for line in parts:
+        points = [line[0]]
+        for a, c, b in segments(line):
+            for t in (1,) if c is None else (.25, .5, .75, 1):
+                points.append(b if c is None else tuple(
+                    (1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, c, b)))
+        lo, hi = (12, 24) if cells == 3 and all(p[1] == HEADLINE for p in points) else (0, w)
+        points = [(min(max(x, lo), hi) * UNIT - back, y * UNIT) for x, y in points]
+        points = [p for i, p in enumerate(points) if not i or p != points[i - 1]]
+        if len(points) > 1:
+            out.append(points)
+    return out
+
+
+def groups(bold, strikes, Group, from_path, bar_glyph=None, cropped=None):
+    """One group for each width: one cell, two cells, marks for one and for two.
+    With bar_glyph (Pixel fonts), strokes stay one pixel wide (two in bold) in all sizes."""
     out = []
     for cells in (1, 3, 2, 0, -2):
         names = [n for n, (_, c) in PLAN.items() if c == cells]
         advance, span, left = {1: (1, 1, 0), 3: (1, 3, -1), 2: (2, 2, 0), 0: (0, 1, -1), -2: (0, 2, -2)}[cells]
         g = Group(names, 1024 * advance)
-        g.outlines = [from_path(outline(n, bold)) for n in names]
+        g.outlines = [bar_glyph(skeleton(n)) if bar_glyph else from_path(outline(n, bold)) for n in names]
         for ppem, (cell, height, ascent) in strikes.items():
             if ppem > 22:
+                if bar_glyph and ppem <= STORED:
+                    g.cropped[ppem] = [cropped(pixels(n, ppem, cell, height, ascent, bold, True), ascent,
+                                               advance * cell, left * cell) for n in names]
                 continue
             g.bitmaps[ppem] = (span * cell, height, left * cell, ascent, advance * cell, ("deva", cells, ppem),
                                [np.packbits(pixels(n, ppem, cell, height, ascent, bold).reshape(-1)).tobytes()

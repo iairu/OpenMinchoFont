@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Two pictures of text in many languages.
+"""Three pictures of text in many languages.
 
 comparison-languages.png    the original MS Mincho and Open Mincho Mono at the same sizes
 comparison-all-styles.png   the same text in all twelve fonts at 16 and 32 px
+comparison-pixel-languages.png  the original MS Mincho and Pixel, regular and bold, above 22 px
 
 A character that a font does not have shows as a grey box. Every pixel is doubled.
 MS Mincho is only rendered to a picture here; you need your own copy.
@@ -103,6 +104,14 @@ def main():
             rows.append([(Face(os.path.join(ROOT, f"Open Mincho Mono{family}{style}.ttf")), px, lines,
                           f"{family.strip() or 'Open Mincho Mono'}{style}, {px} px") for family in ("", " Crisp", " Pixel")])
     sheet(rows, 960).save(os.path.join(ROOT, "comparison-all-styles.png"), optimize=True)
+
+    few = ["Šťava Żółć Việt", "Їжак नमस्ते हिन्दी", "日本語 ひらがな 한국어", "简体中文 繁體中文"]
+    pixel = [Face(os.path.join(ROOT, f"Open Mincho Mono Pixel{style}.ttf")) for style in ("", " Bold")]
+    rows = [[(f, px, lines, f"{name}, {px} px") for f, name in
+             ((ms, "Original MS Mincho"), (pixel[0], "Pixel"), (pixel[1], "Pixel Bold"))]
+            for px, lines in ((24, few), (27, few), (37, ["Żółć ґанок", "नमस्ते हिन्दी 한국어", "日本語 简体 ひら"]),
+                              (64, ["Žltý हिन्दी", "한국 日本"]))]
+    sheet(rows, 1200).save(os.path.join(ROOT, "comparison-pixel-languages.png"), optimize=True)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ It appends characters behind the finished ones, which stay as they are:
   - Devanagari, with the joined forms and rules that Hindi needs (devanagari.py)
   - Chinese characters, kana marks, bopomofo, Hangul and fullwidth forms, two cells wide,
     with pixels from 11 to 22 px and outlines above
+In the Pixel fonts all of them have strokes one pixel wide above 22 px too (skeletons.py).
 The tables are written directly, because some 40,000 characters in twelve sizes are too
 many for font objects. Sizes that share a drawing share its bytes.
 
@@ -21,6 +22,7 @@ import sys
 import unicodedata
 from concurrent.futures import ProcessPoolExecutor
 
+import freetype
 import numpy as np
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -29,6 +31,7 @@ from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.sfnt import SFNTWriter
 
 import devanagari
+import skeletons
 import symbols
 from build_large_pixels import LARGEST, STYLES
 from kana import KANA
@@ -47,6 +50,11 @@ NOTICE = (" Version 3.000, made 2026-12-31: added symbols and box drawing (drawn
           "Cyrillic outlines from Hanazono Mincho. All scaled, and thickened in the bold styles. Baekmuk Batang, "
           "Baekmuk Dotum, Baekmuk Gulim, and Baekmuk Headline are registered trademarks owned by Kim Jeong-Hwan. "
           "See the licence files that come with the font.")
+
+# The same above 22 px in the Pixel fonts; other sizes come from outlines with instructions.
+LARGE = {ppem: ppem & ~1 for ppem in range(24, 34)}
+THINNED = (" In the Pixel fonts, the strokes of all these characters were reduced to their middle lines, one pixel "
+           "wide (two in bold).")
 
 COPYRIGHT = (" Hangul from Baekmuk Batang, Copyright (c) 1986-2002 Kim Jeong-Hwan. Kanji and Cyrillic outlines from "
              "Hanazono Mincho, Copyright 2008-2017 GlyphWiki Project. Shinonome and intlfonts (public domain).")
@@ -138,6 +146,33 @@ def wide_part(job):
 
 
 KATAKANA = list(range(0xFF61, 0xFFA0))
+FACES = {"uming": (UMING, CN), "hana": (HANAZONO, 0), "batang": (BATANG, 0)}
+
+
+def middle_lines(chars):
+    """[(source, codepoint)] to their middle lines; a piece of work for one worker."""
+    faces = {name: freetype.Face(*where) for name, where in FACES.items()}
+    return [skeletons.lines(faces[src], chr(u)) for src, u in chars]
+
+
+def thin_pictures(job):
+    size, bold, drawings = job
+    return [np.packbits(skeletons.picture(d, size, size, bold).reshape(-1)).tobytes() for d in drawings]
+
+
+def in_pieces(pool, function, items, wrap=lambda piece: piece, n=600):
+    pieces = [wrap(items[i:i + n]) for i in range(0, len(items), n)]
+    return [x for part in pool.map(function, pieces) for x in part]
+
+
+def thin_data(pool):
+    """Fill DATA with what the Pixel fonts need."""
+    todo = [(src, u) for _, u, src in PLAN] + [("hana", u) for u in KATAKANA]
+    found = in_pieces(pool, middle_lines, todo)
+    DATA["lines"], DATA["katakana"] = found[:len(PLAN)], found[len(PLAN):]
+    for bold in (False, True):
+        for size in sorted(set(LARGE.values())):
+            DATA["thin", size, bold] = in_pieces(pool, thin_pictures, DATA["lines"], lambda d: (size, bold, d))
 
 
 def katakana_pictures():
@@ -223,13 +258,13 @@ def drawn_large(char, ppem, cell, ascent, weight):
     return {(x + i, ascent - 1 - y - j) for x, y in pen.symbol(char) for i in range(weight) for j in range(weight)}
 
 
-def cropped(im, ascent, advance):
+def cropped(im, ascent, advance, shift=0):
     ys, xs = np.nonzero(im)
     if not len(ys):
         return struct.pack(">BBbbB", 0, 0, 0, 0, advance)
     top, left = ys.min(), xs.min()
     part = im[top:ys.max() + 1, left:xs.max() + 1]
-    return (struct.pack(">BBbbB", part.shape[0], part.shape[1], left, ascent - top, advance)
+    return (struct.pack(">BBbbB", part.shape[0], part.shape[1], left + shift, ascent - top, advance)
             + np.packbits(part.reshape(-1)).tobytes())
 
 
@@ -334,13 +369,21 @@ def build(job):
             ascent = round(ppem * .875)
             strikes[ppem] = cell, ppem, ascent
 
+    pixel = family.endswith("Pixel")
+    bar_glyph = None
+    if pixel:
+        functions = font["maxp"].maxFunctionDefs
+        raw["fpgm"], raw["prep"], raw["cvt "], call = skeletons.tables(
+            raw["fpgm"], raw["prep"], raw["cvt "], functions, bold)
+        bar_glyph = lambda drawing: skeletons.glyph(drawing, call, bold)
+
     groups = [symbol_group(family, bold, strikes)]
     kata = Group([f"uni{u:04X}" for u in KATAKANA], CELL)
     hana = Tracer(HANAZONO)
-    kata.outlines = [hana.glyph(u, bold) for u in KATAKANA]
+    kata.outlines = [bar_glyph(d) for d in DATA["katakana"]] if pixel else [hana.glyph(u, bold) for u in KATAKANA]
     groups.append(kata)
     wide = Group([n for n, _, _ in PLAN], WIDE)
-    wide.outlines = DATA["outlines", bold]
+    wide.outlines = [bar_glyph(d) for d in DATA["lines"]] if pixel else DATA["outlines", bold]
     groups.append(wide)
     pictures = katakana_pictures()
     for ppem, size in USES.items():
@@ -351,7 +394,16 @@ def build(job):
                               [np.packbits((bolder(chars[u]) if bold else chars[u]).reshape(-1)).tobytes()
                                for u in KATAKANA])
         wide.bitmaps[ppem] = (size, size, cell - size // 2, top, 2 * cell, size, DATA[size, bold])
-    groups += devanagari.groups(bold, strikes, Group, from_path)
+    if pixel:
+        for ppem, (cell, height, ascent) in strikes.items():
+            if ppem > 22:
+                kata.cropped[ppem] = [cropped(skeletons.picture(d, ppem, cell, bold), ascent, cell)
+                                      for d in DATA["katakana"]]
+        for ppem, size in LARGE.items():
+            cell, height, ascent = strikes[ppem]
+            wide.bitmaps[ppem] = (size, size, cell - size // 2, ascent - (height - size + 1) // 2, 2 * cell, size,
+                                  DATA["thin", size, bold])
+    groups += devanagari.groups(bold, strikes, Group, from_path, bar_glyph, cropped)
 
     # Names, characters and joining rules through fontTools, on a font without outlines.
     order = old + [n for g in groups for n in g.names]
@@ -415,6 +467,9 @@ def build(job):
     m = small["maxp"]
     m.numGlyphs = len(order)
     m.maxPoints, m.maxContours = max(m.maxPoints, points), max(m.maxContours, contours)
+    if pixel:
+        m.maxFunctionDefs += skeletons.FUNCTIONS
+        m.maxStackElements += 16
     small["post"].formatType = 3.0
     small.recalcBBoxes = False
     for tag in small.keys():
@@ -464,7 +519,7 @@ def finish_info(font, cmap, family, style):
         if rec.nameID in (3, 5):
             rec.string = rec.toUnicode().replace(was, VERSION)
         elif rec.nameID == 10:
-            rec.string = rec.toUnicode() + NOTICE
+            rec.string = rec.toUnicode() + NOTICE + (THINNED if family.endswith("Pixel") else "")
         elif rec.nameID == 0:
             rec.string = rec.toUnicode() + COPYRIGHT
         elif rec.nameID == 13:
@@ -500,13 +555,15 @@ def main():
     global PLAN
     PLAN = wide_plan()
     print(len(PLAN), "two-cell characters")
+    fonts = [(f, s) for f in FAMILIES for s in STYLES]
+    if len(sys.argv) > 1:
+        fonts = [(f, s) for f, s in fonts if f + s in sys.argv[1:]]
     jobs = [(kind, bold) for bold in (False, True) for kind in ("outlines", *SIZES)]
     with ProcessPoolExecutor() as pool:
         for job, result in zip(jobs, pool.map(wide_part, jobs)):
             DATA[job] = result
-    fonts = [(f, s) for f in FAMILIES for s in STYLES]
-    if len(sys.argv) > 1:
-        fonts = [(f, s) for f, s in fonts if f + s in sys.argv[1:]]
+        if any(f.endswith("Pixel") for f, _ in fonts):
+            thin_data(pool)
     with ProcessPoolExecutor() as pool:
         for done in pool.map(build, fonts):
             print("built", done)

@@ -7,6 +7,7 @@ Every character of the text files must be in the font.
 import sys
 
 import freetype
+import numpy as np
 import uharfbuzz as hb
 from fontTools.ttLib import TTCollection, TTFont
 
@@ -15,6 +16,27 @@ import symbols
 
 def wide(u):
     return 0x3000 <= u < 0xFB00 and not 0xD800 <= u < 0xF900 or 0xFF01 <= u < 0xFF61 or 0xFFE0 <= u < 0xFFE7
+
+
+def thickness(face, chars, ppem, pen):
+    """Characters whose strokes are more, or less, than the pen's width. Full stops may be larger."""
+    face.set_pixel_sizes(0, ppem)
+    thick, thin = "", ""
+    for c in chars:
+        face.load_char(c, freetype.FT_LOAD_RENDER)
+        b = face.glyph.bitmap
+        if not b.rows or 0x2190 <= ord(c) < 0x2C00 or c in "•ः":  # solid shapes
+            continue
+        im = np.frombuffer(bytes(b.buffer), np.uint8).reshape(b.rows, b.pitch)
+        im = np.unpackbits(im, axis=1)[:, :b.width] > 0 if b.pixel_mode == 1 else im[:, :b.width] > 127
+        def full(n):                            # how many squares of n by n pixels are black
+            return sum(im[i:im.shape[0] - n + 1 + i, j:im.shape[1] - n + 1 + j].astype(int)
+                       for i in range(n) for j in range(n)).__eq__(n * n).sum() if min(im.shape) >= n else 0
+        if ppem >= 37 and full(pen + 1) > .16 * im.sum() + 20:
+            thick += c
+        if pen == 2 and c not in "/／" and full(2) < .1 * im.sum():
+            thin += c
+    return thick, thin
 
 
 def main():
@@ -47,6 +69,14 @@ def main():
             problems.append(f"{ppem} px: wrong width: {''.join(bad[:40])}")
         if smooth:
             problems.append(f"{ppem} px: no pixels: {''.join(smooth[:40])}")
+    if "Pixel" in path:
+        pen = 2 if "Bold" in path else 1
+        for ppem in (24, 27, 37, 48, 65, 100, 128):
+            thick, few = thickness(face, [c for c in text if ord(c) in cmap], ppem, pen)
+            if thick:
+                problems.append(f"{ppem} px: strokes too thick: {thick}")
+            if few:
+                problems.append(f"{ppem} px: strokes too thin: {few}")
     shaper = hb.Font(hb.Face(hb.Blob.from_file_path(path)))
     names = font.getGlyphOrder()
     for word, count in (("हिन्दी", 5), ("क्ष", 1), ("ज्ञ", 1), ("त्र", 1), ("द्ध", 1), ("र्म", 2), ("कि", 2), ("ट्र", 2)):
