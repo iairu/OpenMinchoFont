@@ -2,7 +2,7 @@
 """Three pictures of text in many languages.
 
 comparison-languages.png    the original MS Mincho and Open Mincho Mono at the same sizes
-comparison-all-styles.png   the same text in all twelve fonts at 16 and 32 px
+comparison-all-styles.png   the original MS Mincho and all twelve fonts at 16 and 32 px
 comparison-pixel-languages.png  the original MS Mincho and Pixel, regular and bold, above 22 px
 
 A character that a font does not have shows as a grey box. Every pixel is doubled.
@@ -43,9 +43,10 @@ class Face:
                 runs[-1][1] += char
             else:
                 runs.append([hindi, char])
-        for _, run in runs:
+        for hindi, run in runs:
             buf = hb.Buffer()
-            buf.add_str(run)
+            known = [c if hindi or self.ft.get_char_index(c) else "\uffff" for c in run]
+            buf.add_str("".join(known))         # no accents put together from pieces
             buf.guess_segment_properties()
             hb.shape(self.hb, buf)
             for info in buf.glyph_infos:
@@ -101,9 +102,13 @@ def main():
     for style in ("", " Bold", " Italic", " Bold Italic"):
         for px, lines in ((16, ["Šťava Żółć Tiếng Việt → ≠ ₹", "Съешь ещё Їжак नमस्ते हिन्दी", "日本語 ひらがな 한국어 繁體中文"]),
                           (32, ["Żółć Việt Їжак", "नमस्ते 한국어 →", "日本語 简体中文"])):
-            rows.append([(Face(os.path.join(ROOT, f"Open Mincho Mono{family}{style}.ttf")), px, lines,
-                          f"{family.strip() or 'Open Mincho Mono'}{style}, {px} px") for family in ("", " Crisp", " Pixel")])
-    sheet(rows, 960).save(os.path.join(ROOT, "comparison-all-styles.png"), optimize=True)
+            # MS Mincho exists in one style only, so it is shown once, and never slanted or thickened.
+            original = (ms, px, lines, f"Original MS Mincho, {px} px") if not style else (
+                ms, px, [], f"Original MS Mincho has no{style.lower()}")
+            rows.append([original] + [(Face(os.path.join(ROOT, f"Open Mincho Mono{family}{style}.ttf")), px, lines,
+                                       f"{family.strip() or 'Open Mincho Mono'}{style}, {px} px")
+                                      for family in ("", " Crisp", " Pixel")])
+    sheet(rows, 1280).save(os.path.join(ROOT, "comparison-all-styles.png"), optimize=True)
 
     few = ["Šťava Żółć Việt", "Їжак नमस्ते हिन्दी", "日本語 ひらがな 한국어", "简体中文 繁體中文"]
     pixel = [Face(os.path.join(ROOT, f"Open Mincho Mono Pixel{style}.ttf")) for style in ("", " Bold")]

@@ -32,13 +32,46 @@ The same test text in the original MS Mincho and in Open Mincho Mono. Grey boxes
 
 <img src="comparison-languages.png" width="1300" alt="Text in many languages in the original MS Mincho and in Open Mincho Mono at 12, 16, 20 and 32 pixels">
 
-[All twelve fonts with the same text](comparison-all-styles.png) are in another picture, and [the original MS Mincho and the Pixel font at larger sizes](comparison-pixel-languages.png) in a third.
+All twelve fonts with the same text, next to the original MS Mincho. MS Mincho has no bold or italic, so it is shown in its one style only.
+
+<img src="comparison-all-styles.png" width="1280" alt="The original MS Mincho and all twelve Open Mincho Mono fonts with text in many languages at 16 and 32 pixels">
+
+A third picture shows [the original MS Mincho and the Pixel font at larger sizes](comparison-pixel-languages.png).
 
 - **Width:** Latin and Cyrillic letters and all symbols are one cell wide. Chinese characters, kana and Hangul are two cells wide. Halfwidth katakana are one cell wide. Hindi letters take one cell where they fit and two where they do not, and joined forms take as many as their parts need.
 - **Pixel sizes:** the letters of European languages and Vietnamese, and the symbols, follow the table above at every size. Hindi, Chinese characters, Hangul and halfwidth katakana are pixel-sharp from 11 to 22 px (Hindi also at 10 px). Above that, **the Pixel font draws them with one-pixel strokes** (two in bold), like its letters, while **the Crisp font shows them smooth**.
 - **How the Pixel font does it:** storing some 39,000 characters for every size up to 128 px would take gigabytes. So the Pixel font stores those from 24 to 33 px, and for the other sizes it has the middle lines of the strokes, with instructions inside the font that make each stroke exactly one pixel wide. An app that ignores such instructions, as macOS does, shows thin strokes with soft edges instead.
 - **Chinese and Japanese shapes:** characters that both languages use have their Japanese shapes. Programs that know that a text is Chinese, such as browsers, get the Chinese shapes from the same font.
 - **Bold and italic:** all scripts are bolder in the bold styles. Since version 3 this includes kana, which used to stay regular. In the italic styles only Latin and Cyrillic letters are slanted, as is usual for the other scripts.
+
+## Supported languages
+
+All twelve fonts have exactly the same characters, so every font supports all of these languages.
+
+| Script | Languages |
+| --- | --- |
+| Latin | Afrikaans, Albanian (Gheg and Tosk), Basque, Bosnian, Catalan, Croatian, Czech, Danish, Dutch, English, Estonian, Faroese, Filipino, Finnish, French, Galician, German, Hungarian, Icelandic, Indonesian, Irish, Italian, Latvian, Lithuanian, Luxembourgish, Malay, Maltese, Montenegrin, Norwegian, Polish, Portuguese, Romanian, Serbian, Slovak, Slovenian, Somali, Spanish, Swahili, Swedish, Turkish, Vietnamese, Welsh, Xhosa, Zulu, and the others in the list below |
+| Cyrillic | Abaza, Belarusian, Bulgarian, Crimean Tatar, Erzya, Karachay-Balkar, Kumyk, Macedonian, Moksha, Nogai, Russian, Rusyn, Serbian, Ukrainian |
+| Devanagari | Hindi |
+| Chinese characters | Chinese, simplified and traditional: all Chinese characters of the GB 2312 and Big5 standards |
+| Kanji and kana | Japanese: all kanji and kana of the JIS X 0208 and JIS X 0212 standards |
+| Hangul | Korean: all 11,172 modern syllables |
+
+<details>
+<summary>All 220 languages in the Latin alphabet</summary>
+
+Acheron, Acholi, Afar, Afrikaans, Ainu, Alekano, Aleut, Algonquin, Amis, Anaang, Andaandi, Anuta, Aragonese, Arbëreshë Albanian, Aromanian, Arutani, Basque, Batak Dairi, Batak Karo, Batak Mandailing, Batak Simalungun, Batak Toba, Bemba, Bena, Bikol, Bislama, Borana-Arsi-Guji Oromo, Bosnian, Breton, Catalan, Cebuano, Central Aymara, Central Kurdish (Latin alphabet), Chamorro, Chavacano, Chiga, Cimbrian, Cofán, Cook Islands Māori, Cornish, Corsican, Creek, Crimean Tatar, Croatian, Czech, Danish, Dehu, Dutch, Eastern Arrernte, Eastern Oromo, Efik, English, Estonian, Faroese, Fijian, Filipino, Finnish, French, Friulian, Gagauz, Galician, Ganda, German, Gheg Albanian, Gilbertese, Gooniyandi, Guadeloupean Creole French, Guarani Mbyá, Guató, Gusii, Haitian, Hiligaynon, Hopi, Hungarian, Hän, Icelandic, Iloko, Inari Sami, Indonesian, Irish, Istro Romanian, Italian, Jamaican Creole English, Javanese, Jola-Fonyi, Kaapor, Kabuverdianu, Kaingang, Kala Lagaw Ya, Kalaallisut, Kalenjin, Kamba, Karajá, Karelian, Kashubian, Kekchí, Kenzi/Mattokki, Kikuyu, Kinyarwanda, Kongo, Korubo, Kölsch, Ladin, Latgalian, Latvian, Lithuanian, Lombard, Low German, Lower Sorbian, Luba-Lulua, Lule Sami, Luo, Luxembourgish, Makonde, Malagasy, Malay, Maltese, Mandinka, Mandjak, Mankanya, Manx, Maori, Mauritian Creole, Meriam Mir, Meru, Mirandese, Mohawk, Montenegrin, Moré-Kuyubim, Munsee, Murrinh-Patha, Mwani, Naga Pidgin, Neapolitan, Niuean, Nobiin, North Ndebele, Northern Kurdish, Northern Sami, Norwegian, Nyanja, Nyankole, Occitan, Orma, Pampanga, Papiamento, Pedi, Pemon, Piemontese, Polish, Portuguese, Potawatomi, Quechua, Romanian, Romansh, Rotokas, Rundi, Samoan, Sango, Sangu, Saramaccan, Sardinian, Scottish Gaelic, Sena, Serbian, Seri, Seselwa Creole French, Shanenawa, Shawnee, Shona, Sicilian, Silesian, Slovak, Slovenian, Soga, Somali, South Ndebele, Southern Aymara, Southern Sami, Southern Sotho, Spanish, Sranan Tongo, Sundanese, Swahili, Swedish, Swiss German, Tagalog, Tahitian, Tetun Dili, Tok Pisin, Tokelau, Tosk Albanian, Tumbuka, Turkish, Turkmen, Tuvalu, Tzotzil, Uab Meto, Ume Sami, Upper Sorbian, Uru-Eu-Wau-Wau, Venetian, Veps, Vietnamese, Võro, Walloon, Walser, Waray, Warekena, Warlpiri, Wayuu, Welsh, West Central Oromo, Western Abnaki, Western Frisian, Wolof, Xhosa, Yaroamë, Ye’Kwana, Zulu
+
+</details>
+
+A language is listed only if its whole alphabet is in the fonts. For Latin and Cyrillic, [`tools/languages.py`](tools/languages.py) checks this against the alphabets in the [Hyperglot](https://hyperglot.rosettatype.com) database. Greek, Arabic, Hebrew, Thai and emoji are not included. Other languages in Devanagari, such as Marathi and Nepali, are not listed because their special joined forms were not checked.
+
+The three fonts differ only in how they look above 22 px:
+
+| Above 22 px | Open Mincho Mono | Crisp | Pixel |
+| --- | --- | --- | --- |
+| Latin, Cyrillic and kana | Smooth | Hard-edged pixels | One-pixel strokes |
+| Hindi, Chinese characters, Hangul and halfwidth katakana | Smooth | Smooth | One-pixel strokes |
 
 ## Bold and italic
 
