@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The README picture: MS Mincho, Open Mincho Mono and Open Mincho Mono Crisp, regular style.
+"""The README picture: MS Mincho and the three Open Mincho Mono fonts, regular style.
 
 Each font is drawn the way it asks to be: with its own pixel sizes where it has
 them, and with smoothed outlines elsewhere. Every pixel is then doubled, so that
-showing the picture at half its size (828 wide) is exact on normal and on
+showing the picture at half its size (1104 wide) is exact on normal and on
 high-resolution screens.
 MS Mincho is only rendered to a picture here; you need your own copy.
 Usage: compare.py MSMINCHO.ttc OUT.png   (needs Pillow, freetype-py)
@@ -17,8 +17,10 @@ from PIL import Image, ImageDraw
 ms, out = sys.argv[1:]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MONO = os.path.join(ROOT, "Open Mincho Mono.ttf")
-PIXEL = os.path.join(ROOT, "Open Mincho Mono Crisp.ttf")
-FONTS = [("Original MS Mincho", ms), ("Open Mincho Mono", MONO), ("Open Mincho Mono Crisp", PIXEL)]
+CRISP = os.path.join(ROOT, "Open Mincho Mono Crisp.ttf")
+PIXEL = os.path.join(ROOT, "Open Mincho Mono Pixel.ttf")
+FONTS = [("Original MS Mincho", ms), ("Open Mincho Mono", MONO), ("Open Mincho Mono Crisp", CRISP),
+         ("Open Mincho Mono Pixel", PIXEL)]
 SMALL = ["Quick brown fox jumps", "Kŕdeľ ďatľov učí koňa", "C:\\dir {0} [1] „A“ €5"]
 ROWS = [(px, SMALL) for px in (11, 12, 14, 16, 18, 20, 22)] + [
     (24, SMALL[:2] + ["C:\\dir {0} [1] „A“"]),
@@ -55,24 +57,24 @@ def step(px):
 
 
 height = 30 + sum(26 + len(lines) * step(px) for px, lines in ROWS)
-im = Image.new("L", (3 * W, height), 255)
+im = Image.new("L", (len(FONTS) * W, height), 255)
 d = ImageDraw.Draw(im)
 for i, (name, _) in enumerate(FONTS):
     draw(im, PIXEL, 16, name, i * W + PAD, 20, (i + 1) * W)
 y = 30
 for px, lines in ROWS:
-    d.line((0, y, 3 * W, y), fill=190)
+    d.line((0, y, len(FONTS) * W, y), fill=190)
     draw(im, PIXEL, 12, f"{px} px", PAD, y + 14, W, 120)
     y += 20
     for text in lines:
         for i, (name, path) in enumerate(FONTS):
             smooth = draw(im, path, px, text, i * W + PAD, y + round(px * .9), (i + 1) * W)
-            if px <= 22 or path == PIXEL:       # MS Mincho has no pixel version of the euro sign
+            if px <= 22 or path in (CRISP, PIXEL):       # MS Mincho has no pixel version of the euro sign
                 assert smooth <= ({"€"} if path == ms else set()), f"{name}, {px} px: smooth {smooth}"
             else:
                 assert smooth == set(text) - {" "}, f"{name}, {px} px: not smooth"
         y += step(px)
     y += 6
-for i in (1, 2):
+for i in range(1, len(FONTS)):
     d.line((i * W, 0, i * W, height), fill=190)
-im.resize((6 * W, 2 * height), Image.NEAREST).save(out, optimize=True)
+im.resize((2 * im.width, 2 * height), Image.NEAREST).save(out, optimize=True)
