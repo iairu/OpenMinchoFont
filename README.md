@@ -7,7 +7,7 @@ A monospaced serif font made as an openly licensed stand-in for MS Mincho in Eng
 | Font | Up to 22 px | Above 22 px | Files |
 |---|---|---|---|
 | **Open Mincho Mono** | Pixel | Smooth, like MS Mincho | [.ttf](Open%20Mincho%20Mono.ttf) or [.ttc](Open%20Mincho%20Mono.ttc) |
-| **Open Mincho Mono Pixel** | Pixel | Pixelated at every size | [.ttf](Open%20Mincho%20Mono%20Pixel.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel.ttc) |
+| **Open Mincho Mono Pixel** | Pixel | Hard-edged pixels, drawn for each size up to 128 px | [.ttf](Open%20Mincho%20Mono%20Pixel.ttf) or [.ttc](Open%20Mincho%20Mono%20Pixel.ttc) |
 
 The `.ttf` and `.ttc` of a font contain the same thing, so install only one. The two fonts have different names and can be installed together. Up to version 1.001, the Pixel font was called Open Mincho Mono, so remove that version before installing the new one.
 
@@ -37,16 +37,16 @@ Both fonts also come in three more styles. Install them next to the regular font
 
 Every style has the same characters, letter width and line height as its regular font. Bold has thicker vertical strokes: two pixels wide in the pixel sizes. Italic is a slanted version of the regular letters, so it can reach slightly into the next cell, and some terminals may cut that off.
 
-There is also a [comparison of the large, smooth sizes](comparison-smooth-styles.png) in all four styles.
+There are also comparisons of the large sizes: [Open Mincho Mono](comparison-smooth-styles.png), which is smooth, and [Open Mincho Mono Pixel](comparison-large-pixels.png), which is not.
 
-To rebuild the styles, run [`tools/build_styles.py`](tools/build_styles.py) for the Pixel font, then [`tools/build_smooth_styles.py`](tools/build_smooth_styles.py) for Open Mincho Mono.
+To rebuild everything, run [`tools/build_styles.py`](tools/build_styles.py), [`tools/build_smooth.py`](tools/build_smooth.py), [`tools/build_smooth_styles.py`](tools/build_smooth_styles.py) and [`tools/build_large_pixels.py`](tools/build_large_pixels.py), in this order. The last one adds the sizes above 22 px to the Pixel fonts, which makes them about 14 MB each.
 
 ## Using it
 
 - **Small sizes:** 11 to 22 px are pixel-sharp in both fonts. The 10 px size is sans-serif.
-- **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Pixel is sharpest at 32 and 48 px.
+- **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Pixel has its own bitmaps for every size from 23 to 128 px, so one drawn pixel is always one screen pixel and edges are never smoothed. That is up to 96 pt at 100% display scaling. Above 128 px it uses the smooth outlines.
 - **Languages:** English, Slovak, Czech and most Western European languages. All styles of both fonts also have Japanese hiragana and katakana, two cells wide, because Windows only uses the pixel sizes of fonts that have them. Kana are always upright and in regular weight. There are no kanji.
-- **Smoothing:** some apps ignore the pixel sizes built into fonts. There, Open Mincho Mono looks smooth at small sizes too, so use Open Mincho Mono Pixel if you want pixels everywhere.
+- **Smoothing:** some apps ignore the pixel sizes built into fonts. There, both fonts look smooth at all sizes, unless smoothing is turned off in the app.
 
 ## Found a problem?
 
@@ -64,9 +64,11 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 | 19-22 px | [Kappa 20](derivedFrom/kappa20) 0.396, some symbols from [Ayu 20](derivedFrom/ayu) | [Public domain](derivedFrom/kappa20/README) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-kappa20/) |
 | 10 px and some symbols | [misc-fixed](derivedFrom/misc-fixed) | [Public domain](derivedFrom/misc-fixed/COPYING) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-base/) |
 
-**Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. In the Pixel font, kana outlines are traced from the 16 px size.
+**Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. The Pixel font draws kana above 22 px from the outlines.
 
-**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Pixel. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. The same notices are inside the font files.
+**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Pixel. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. For versions 1.004 and 2.002, brackets, braces, guillemets and straight quotes were repositioned at some sizes, so that pairs line up. For version 1.005 of the Pixel font, the outlines were replaced by those of Open Mincho Mono, and the sizes from 23 to 128 px were drawn from them. The same notices are inside the font files.
+
+[`tools/pairs.py`](tools/pairs.py) lines up the pairs in the Pixel font's bitmaps. Run it before the other build scripts if you change that font.
 
 To rebuild Open Mincho Mono from the Pixel font and UMing, run [`tools/build_smooth.py`](tools/build_smooth.py).
 
