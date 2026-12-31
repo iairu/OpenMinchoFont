@@ -42,6 +42,6 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 
 Open Mincho Mono is under the [Arphic Public License](ARPHICPL.TXT). You may use, change and share it. If you share it, include `ARPHICPL.TXT` unaltered. If you change it, note in the font how and when, and keep it under the same licence.
 
-The Latin letters at 15 and 16 px are based on a font that is Copyright 1989 by Sony Corp., so keep [Sony's notice](derivedFrom/uni16m/LICENSE-Sony-8x16.txt) with copies too.
+The Latin letters at 15 and 16 px are based on a font that is Copyright 1989 by Sony Corp., so keep [Sony's permission notice](SONYPNTC.txt) with copies too. [`LICENSE`](LICENSE) contains both texts.
 
 The fonts in `derivedFrom` keep their own licences, linked in the table above.
