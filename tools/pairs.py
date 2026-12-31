@@ -4,7 +4,7 @@ The closing character of a pair becomes the exact mirror image of the opening
 one, around the middle of the letters, so "[1]" has the same gap on both sides.
 Running it again changes nothing.
 
-Usage: python3 tools/pairs.py "Open Mincho Mono Pixel.ttf"   (from the repository
+Usage: python3 tools/pairs.py "Open Mincho Mono Crisp.ttf"   (from the repository
 root; updates the .ttf and .ttc in place, bitmaps only). All other fonts take their
 bitmaps from that one, so then run build_styles.py, build_smooth.py and
 build_smooth_styles.py, in that order.

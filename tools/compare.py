@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The README picture: MS Mincho, Open Mincho Mono and Open Mincho Mono Pixel, regular style.
+"""The README picture: MS Mincho, Open Mincho Mono and Open Mincho Mono Crisp, regular style.
 
 Each font is drawn the way it asks to be: with its own pixel sizes where it has
 them, and with smoothed outlines elsewhere. Every pixel is then doubled, so that
@@ -17,8 +17,8 @@ from PIL import Image, ImageDraw
 ms, out = sys.argv[1:]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MONO = os.path.join(ROOT, "Open Mincho Mono.ttf")
-PIXEL = os.path.join(ROOT, "Open Mincho Mono Pixel.ttf")
-FONTS = [("Original MS Mincho", ms), ("Open Mincho Mono", MONO), ("Open Mincho Mono Pixel", PIXEL)]
+PIXEL = os.path.join(ROOT, "Open Mincho Mono Crisp.ttf")
+FONTS = [("Original MS Mincho", ms), ("Open Mincho Mono", MONO), ("Open Mincho Mono Crisp", PIXEL)]
 SMALL = ["Quick brown fox jumps", "Kŕdeľ ďatľov učí koňa", "C:\\dir {0} [1] „A“ €5"]
 ROWS = [(px, SMALL) for px in (11, 12, 14, 16, 18, 20, 22)] + [
     (24, SMALL[:2] + ["C:\\dir {0} [1] „A“"]),

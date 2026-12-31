@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Give the four Open Mincho Mono Pixel fonts real pixels above 22 px too.
+"""Give the four Open Mincho Mono Crisp fonts real pixels above 22 px too.
 
 Up to version 1.004, larger sizes were the 16 px letters enlarged, so one drawn
 pixel covered several screen pixels. This draws every size from 23 to LARGEST px
@@ -7,7 +7,7 @@ separately, in black and white, and stores it as a bitmap: one drawn pixel is
 always one screen pixel. The bitmaps up to 22 px are not changed.
 
 The shapes come from the outlines of the matching Open Mincho Mono style (AR PL
-UMing, modified), which also become the outlines of the Pixel font for the sizes
+UMing, modified), which also become the outlines of the Crisp font for the sizes
 without bitmaps. FreeType's autohinter keeps strokes equally wide within a size.
 No MS Mincho data is read or used.
 
@@ -30,7 +30,7 @@ from fontTools.ttLib.tables.E_B_L_C_ import eblc_index_sub_table_1
 from kana import KANA, LARGE_NOTICE, LARGEST_DRAWN, drop_large_sizes, save_both
 
 STYLES = ["", " Bold", " Italic", " Bold Italic"]
-VERSION = "1.005"
+VERSION = "1.006"
 LARGEST = 128
 MONO = (freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_MONO
         | freetype.FT_LOAD_NO_BITMAP | freetype.FT_LOAD_FORCE_AUTOHINT)
@@ -323,7 +323,7 @@ def add_strike(font, pen, ppem, chars):
 
 
 def build(style):
-    font = TTFont(f"Open Mincho Mono Pixel{style}.ttf", recalcTimestamp=False)
+    font = TTFont(f"Open Mincho Mono Crisp{style}.ttf", recalcTimestamp=False)
     path = f"Open Mincho Mono{style}.ttf"
     smooth = TTFont(path)
     drop_large_sizes(font)
@@ -352,11 +352,11 @@ def build(style):
             rec.string = rec.toUnicode().replace(old, VERSION)
         elif rec.nameID == 10:
             rec.string = rec.toUnicode() + LARGE_NOTICE
-    save_both(font, f"Open Mincho Mono Pixel{style}.ttf")
+    save_both(font, f"Open Mincho Mono Crisp{style}.ttf")
     return style
 
 
 if __name__ == "__main__":
     with ProcessPoolExecutor() as pool:
         for done in pool.map(build, STYLES):
-            print("built Open Mincho Mono Pixel" + done)
+            print("built Open Mincho Mono Crisp" + done)

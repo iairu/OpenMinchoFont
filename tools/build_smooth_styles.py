@@ -2,7 +2,7 @@
 """Build the Bold, Italic and Bold Italic styles of Open Mincho Mono.
 
 Bitmaps, metrics and style settings come from the matching Open Mincho Mono
-Pixel style. The smooth outlines come from "Open Mincho Mono.ttf", so run
+Crisp style. The smooth outlines come from "Open Mincho Mono.ttf", so run
 build_smooth.py and build_styles.py first. No MS Mincho data is read or used.
 
 Bold:   vertical strokes are widened, horizontal ones only a little. Dense
@@ -124,7 +124,7 @@ def embolden(path, char):
 
 def build(style):
     is_bold, is_italic = STYLES[style]
-    f = load_without_kana(f"{FAMILY} Pixel {style}.ttf")
+    f = load_without_kana(f"{FAMILY} Crisp {style}.ttf")
     regular = load_without_kana(FAMILY + ".ttf")
     source, cmap = regular.getGlyphSet(), regular.getBestCmap()
     chars = {n: chr(u) for u, n in cmap.items()}
