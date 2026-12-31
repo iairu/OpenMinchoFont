@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the Bold, Italic and Bold Italic styles of Open Mincho Mono Pixel.
+"""Build the Bold, Italic and Bold Italic styles of Open Mincho Mono Crisp.
 
-Everything is derived from "Open Mincho Mono Pixel.ttf" in the repository root; no
+Everything is derived from "Open Mincho Mono Crisp.ttf" in the repository root; no
 other font is read, except for the kana that kana.py adds to all four styles so
 that Windows uses the pixel sizes. Kana stay upright and in regular weight.
 The regular font is rewritten too, with its other characters unchanged:
@@ -26,8 +26,8 @@ from kana import KANA, add_kana, load_without_kana, save_both
 from pairs import MIRROR
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FAMILY = "Open Mincho Mono Pixel"
-VERSION = "1.004"
+FAMILY = "Open Mincho Mono Crisp"
+VERSION = "1.006"
 OUTLINE_PPEM = 16          # the outlines trace this bitmap size
 SLANT = 4                  # rows per pixel of slant
 THICKEN_DOWN = "-=+\u2013\u2014\u2212\u00f7\u00ac\u00b1\u00ad"
@@ -332,7 +332,7 @@ def build(style):
            "Italic": "slanted by one pixel in every four rows",
            "Bold Italic": "vertical strokes thickened to two pixels, then slanted by "
                           "one pixel in every four rows"}[style]
-    ps = "OpenMinchoMonoPixel-" + style.replace(" ", "")
+    ps = "OpenMinchoMonoCrisp-" + style.replace(" ", "")
     names = font["name"]
     version = VERSION
     for rec in list(names.names):

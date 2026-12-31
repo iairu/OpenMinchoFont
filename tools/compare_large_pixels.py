@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Side-by-side picture above 22 px: MS Mincho (left), Open Mincho Mono Pixel (right).
+"""Side-by-side picture above 22 px: MS Mincho (left), Open Mincho Mono Crisp (right).
 
 Both are drawn without smoothing, one image pixel per screen pixel. MS Mincho is
 only rendered to a picture here; you need your own copy. Its bold and italic are
@@ -13,7 +13,7 @@ import freetype
 from PIL import Image, ImageDraw
 
 ms, out = sys.argv[1:]
-NEW = "Open Mincho Mono Pixel"
+NEW = "Open Mincho Mono Crisp"
 SIZES = [16, 24, 32, 48, 64, 80, 96]            # 12 to 72 pt in the Windows font viewer
 TEXT = "Kŕdeľ ďatľov učí koňa žrať kôru. (1) [2] {3}"
 STYLES = [" Bold", " Italic", " Bold Italic"]

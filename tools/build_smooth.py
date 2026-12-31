@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Open Mincho Mono: pixel bitmaps up to 22 px, smooth outlines above.
 
-Bitmaps, metrics and character set come from "Open Mincho Mono Pixel.ttf".
+Bitmaps, metrics and character set come from "Open Mincho Mono Crisp.ttf".
 Outlines come from AR PL UMing (Arphic Public License), modified here.
 No MS Mincho data is read or used.
 
@@ -22,7 +22,7 @@ from ttfautohint import StemWidthMode, ttfautohint
 from kana import add_kana, load_without_kana, save_both
 from pairs import MIRROR
 
-PIXEL = "Open Mincho Mono Pixel.ttf"
+PIXEL = "Open Mincho Mono Crisp.ttf"
 UMING = "derivedFrom/uming/uming.ttc"
 OUT = "Open Mincho Mono"
 VERSION = "2.002"

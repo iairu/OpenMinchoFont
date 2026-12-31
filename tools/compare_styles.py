@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Side-by-side picture of the styles: MS Mincho (left), Open Mincho Mono Pixel (right).
+"""Side-by-side picture of the styles: MS Mincho (left), Open Mincho Mono Crisp (right).
 
 MS Mincho has no bold or italic files, so apps fake them. The left side imitates
 that: bold draws the text twice, one pixel apart, and italic slants it.
@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 ms, title, out = sys.argv[1:]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NEW = os.path.join(ROOT, "Open Mincho Mono Pixel")
+NEW = os.path.join(ROOT, "Open Mincho Mono Crisp")
 STYLES = ["", " Bold", " Italic", " Bold Italic"]
 SIZES = [11, 12, 14, 16, 18, 20, 22]
 TEXT = "Kŕdeľ ďatľov: C:\\dir {0} [1] „Ahoj“ €50"
@@ -44,7 +44,7 @@ height = 30 + sum(px + 5 for px, _ in rows) + 24 * len(SIZES)
 im = Image.new("L", (2 * W, height), 255)
 d = ImageDraw.Draw(im)
 draw(im, NEW + ".ttf", 16, title, 8, 20)
-draw(im, NEW + ".ttf", 16, "Open Mincho Mono Pixel, real styles", W + 8, 20)
+draw(im, NEW + ".ttf", 16, "Open Mincho Mono Crisp, real styles", W + 8, 20)
 y = 30
 for px in SIZES:
     d.line((0, y, 2 * W, y), fill=190)
