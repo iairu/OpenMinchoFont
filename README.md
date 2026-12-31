@@ -21,9 +21,9 @@ This project is not affiliated with or endorsed by Microsoft. "MS Mincho" is a M
 
 ## Comparison
 
-The original MS Mincho and the four styles of Open Mincho Mono Pixel at the same sizes. MS Mincho on the left shows `¥` for a backslash and makes some symbols two cells wide. It has no bold or italic of its own, so the left side imitates the ones that apps create. Open Mincho Mono looks the same as the Pixel font at these sizes.
+The original MS Mincho, Open Mincho Mono and Open Mincho Mono Pixel at the same sizes, all in regular style. Up to 22 px, both Open Mincho fonts use the same pixels. Above that, MS Mincho and Open Mincho Mono are smooth, while the Pixel font keeps its hard edges. MS Mincho shows `¥` for a backslash, makes some symbols two cells wide, and has no pixel version of `€`, so that sign is smooth at every size.
 
-<img src="comparison-styles.png" width="980" alt="Original MS Mincho with imitated bold and italic on the left and the Open Mincho Mono Pixel styles on the right, from 11 to 22 pixels">
+<img src="comparison.png" width="828" alt="Original MS Mincho, Open Mincho Mono and Open Mincho Mono Pixel side by side at 11, 12, 14, 16, 18, 20, 22, 24, 32 and 48 pixels">
 
 ## Bold and italic
 
@@ -37,7 +37,7 @@ Both fonts also come in three more styles. Install them next to the regular font
 
 Every style has the same characters, letter width and line height as its regular font. Bold has thicker vertical strokes: two pixels wide in the pixel sizes. Italic is a slanted version of the regular letters, so it can reach slightly into the next cell, and some terminals may cut that off.
 
-There are also comparisons of the large sizes: [Open Mincho Mono](comparison-smooth-styles.png), which is smooth, and [Open Mincho Mono Pixel](comparison-large-pixels.png), which is not.
+There are also comparisons of the styles [from 11 to 22 px](comparison-styles.png), and at large sizes for [Open Mincho Mono](comparison-smooth-styles.png), which is smooth, and [Open Mincho Mono Pixel](comparison-large-pixels.png), which is not.
 
 To rebuild everything, run [`tools/build_styles.py`](tools/build_styles.py), [`tools/build_smooth.py`](tools/build_smooth.py), [`tools/build_smooth_styles.py`](tools/build_smooth_styles.py) and [`tools/build_large_pixels.py`](tools/build_large_pixels.py), in this order. The last one adds the sizes above 22 px to the Pixel fonts, which makes them about 14 MB each.
 
