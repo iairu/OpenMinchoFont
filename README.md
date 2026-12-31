@@ -50,6 +50,10 @@ To rebuild the styles from the regular Pixel font, run [`tools/build_styles.py`]
 - **Languages:** English, Slovak, Czech and most Western European languages. There are no Japanese characters.
 - **Smoothing:** some apps ignore the pixel sizes built into fonts. There, Open Mincho Mono looks smooth at small sizes too, so use Open Mincho Mono Pixel if you want pixels everywhere.
 
+## Found a problem?
+
+**If you notice any issues where Open Mincho doesn't properly adhere to your use-case inspired by the original Mincho font, please [open an issue](https://github.com/iairu/PatchedMincho/issues). This is an independent font, not affiliated with or endorsed by Microsoft. Please don't attach MS Mincho font files or characters copied from them.**
+
 ## What it is derived from
 
 The unmodified source fonts are in [`derivedFrom`](derivedFrom).
