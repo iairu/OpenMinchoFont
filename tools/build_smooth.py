@@ -20,11 +20,12 @@ from pathops import Path, PathPen, op, PathOp
 from ttfautohint import StemWidthMode, ttfautohint
 
 from kana import add_kana, load_without_kana, save_both
+from pairs import MIRROR
 
 PIXEL = "Open Mincho Mono Pixel.ttf"
 UMING = "derivedFrom/uming/uming.ttc"
 OUT = "Open Mincho Mono"
-VERSION = "2.001"
+VERSION = "2.002"
 
 CELL = 1024            # advance width, 2048 units per em
 BASE = 76              # UMing draws its Latin this far above the baseline (1024 em)
@@ -250,6 +251,11 @@ def specials():
     stem2 = poly((512 - 40, top), (512 + 40, top), (512 + 40, -160), (512 - 40, -160))
     S["\u2021"] = union(stem2, cross(1000), cross(240))
 
+    S["'"] = centred(U("'"))
+    for a, b in MIRROR:                         # closing = opening, mirrored
+        p = S.get(a) or U(a)
+        S[b] = moved(p, sx=-1, dx=CELL)
+
     def letter(ch, x):
         return moved(U(ch, 60), sx=.5, sy=.5, dx=x, dy=CAP * .5)
     S["\u2122"] = union(letter("T", 0), letter("M", 512))
@@ -328,7 +334,7 @@ def main():
     names = {
         1: "Open Mincho Mono", 4: "Open Mincho Mono", 5: "Version " + VERSION,
         3: f"OpenMinchoMono-{VERSION}-2026", 6: "OpenMinchoMono-Regular",
-        10: ("Open Mincho Mono, made 2026-12-31 from Open Mincho Mono Pixel 1.002 and AR PL UMing "
+        10: ("Open Mincho Mono, made 2026-12-31 from Open Mincho Mono Pixel 1.004 and AR PL UMing "
              "0.2.20080216.2. Up to 22 px it uses the Pixel font's bitmaps, unchanged. Above that it uses "
              "UMing's Latin outlines, modified 2026-12-31: made 10% taller, moved to the baseline, vertical "
              "strokes widened, hinted with ttfautohint; slashes, brackets, dashes, quotes, ellipsis, tilde, "

@@ -66,7 +66,9 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 
 **Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. In the Pixel font, kana outlines are traced from the 16 px size.
 
-**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Pixel. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. The same notices are inside the font files.
+**Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Pixel. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. For versions 1.004 and 2.002, brackets, braces, guillemets and straight quotes were repositioned at some sizes, so that pairs line up. The same notices are inside the font files.
+
+[`tools/pairs.py`](tools/pairs.py) lines up the pairs in the Pixel font's bitmaps. Run it before the other build scripts if you change that font.
 
 To rebuild Open Mincho Mono from the Pixel font and UMing, run [`tools/build_smooth.py`](tools/build_smooth.py).
 

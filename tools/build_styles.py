@@ -26,7 +26,7 @@ from kana import KANA, add_kana, load_without_kana, save_both
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAMILY = "Open Mincho Mono Pixel"
-VERSION = "1.003"
+VERSION = "1.004"
 OUTLINE_PPEM = 16          # the outlines trace this bitmap size
 SLANT = 4                  # rows per pixel of slant
 THICKEN_DOWN = "-=+\u2013\u2014\u2212\u00f7\u00ac\u00b1\u00ad"
