@@ -115,6 +115,7 @@ def add_kana(f):
         m = copy.copy(latin.metrics)
         m.width = m.horiAdvance = 2 * latin.metrics.horiAdvance
         m.vertBearingX = -(m.width // 2)
+        m.horiBearingX = 0                      # italic Latin starts left of its cell
         dx, dy = (m.width - size) // 2, (m.height - size + 1) // 2
         sub = copy.copy(latin)
         sub.metrics, sub.names = m, names
@@ -128,7 +129,8 @@ def add_kana(f):
             g.data = g.imageData = int(bits, 2).to_bytes(len(bits) // 8, "big")
         sub.imageSize = len(g.data)
         strike.indexSubTables.append(sub)
-        strike.bitmapSizeTable.hori.widthMax = m.width
+        line = strike.bitmapSizeTable.hori
+        line.widthMax = max(line.widthMax, m.width)
 
     o = f["OS/2"]
     assert o.ulCodePageRange1 & 1 << 17         # JIS
@@ -139,6 +141,33 @@ def add_kana(f):
     for n in f["name"].names:
         if n.nameID == 10:
             n.string = n.toUnicode() + NOTICE
+
+
+def load_without_kana(path):
+    """Open a font with the kana taken out again, to build other fonts from it."""
+    f = TTFont(path, recalcTimestamp=False)
+    names = {f.getBestCmap().get(u) for u in KANA} - {None}
+    if not names:
+        return f
+    f["glyf"], f["hmtx"], f["EBDT"]             # load before the order changes
+    order = [n for n in f.getGlyphOrder() if n not in names]
+    for strike, data in zip(f["EBLC"].strikes, f["EBDT"].strikeData):
+        strike.indexSubTables = [t for t in strike.indexSubTables if not names & set(t.names)]
+        strike.bitmapSizeTable.hori.widthMax = max(t.metrics.width for t in strike.indexSubTables)
+        for n in names & set(data):
+            del data[n]
+    for t in f["cmap"].tables:
+        t.cmap = {u: n for u, n in t.cmap.items() if n not in names}
+    for n in names:
+        del f["glyf"].glyphs[n], f["hmtx"].metrics[n]
+    f.setGlyphOrder(order)
+    f["glyf"].glyphOrder = order
+    f["OS/2"].ulUnicodeRange2 &= ~(7 << 16)
+    f["OS/2"].usLastCharIndex = max(f.getBestCmap())
+    for n in f["name"].names:
+        if n.nameID == 10:
+            n.string = n.toUnicode().replace(NOTICE, "")
+    return f
 
 
 def save_both(f, path):

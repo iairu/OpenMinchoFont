@@ -45,7 +45,7 @@ To rebuild the styles, run [`tools/build_styles.py`](tools/build_styles.py) for 
 
 - **Small sizes:** 11 to 22 px are pixel-sharp in both fonts. The 10 px size is sans-serif.
 - **Large sizes:** Open Mincho Mono is smooth from 23 px up. Open Mincho Mono Pixel is sharpest at 32 and 48 px.
-- **Languages:** English, Slovak, Czech and most Western European languages. The regular Open Mincho Mono also has Japanese hiragana and katakana, two cells wide, because Windows only uses the pixel sizes of fonts that have them. There are no kanji.
+- **Languages:** English, Slovak, Czech and most Western European languages. All styles of both fonts also have Japanese hiragana and katakana, two cells wide, because Windows only uses the pixel sizes of fonts that have them. Kana are always upright and in regular weight. There are no kanji.
 - **Smoothing:** some apps ignore the pixel sizes built into fonts. There, Open Mincho Mono looks smooth at small sizes too, so use Open Mincho Mono Pixel if you want pixels everywhere.
 
 ## Found a problem?
@@ -64,7 +64,7 @@ The unmodified source fonts are in [`derivedFrom`](derivedFrom).
 | 19-22 px | [Kappa 20](derivedFrom/kappa20) 0.396, some symbols from [Ayu 20](derivedFrom/ayu) | [Public domain](derivedFrom/kappa20/README) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-kappa20/) |
 | 10 px and some symbols | [misc-fixed](derivedFrom/misc-fixed) | [Public domain](derivedFrom/misc-fixed/COPYING) | [Debian](https://deb.debian.org/debian/pool/main/x/xfonts-base/) |
 
-**Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px, kana are smooth.
+**Kana:** the outlines and the 11-17 px sizes come from UMing, 18-19 px from Ayu 18, and 20-22 px from Kappa 20. At 10 px there are no kana bitmaps, so their outlines are used. In the Pixel font, kana outlines are traced from the 16 px size.
 
 **Changes made on 2026-12-31:** the sources were combined into one monospaced pixel font, now called Open Mincho Mono Pixel. Accented letters, quotes, the euro sign, dashes, the ellipsis and the tilde were redrawn or repositioned. For Open Mincho Mono 2.000, UMing's Latin outlines were made 10% taller, moved to the baseline and given wider vertical strokes. Slashes, brackets, dashes, quotes and some other symbols were redrawn, thinned or repositioned. The same notices are inside the font files.
 

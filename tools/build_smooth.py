@@ -19,7 +19,7 @@ from fontTools.ttLib import TTFont, newTable
 from pathops import Path, PathPen, op, PathOp
 from ttfautohint import StemWidthMode, ttfautohint
 
-from kana import add_kana, save_both
+from kana import add_kana, load_without_kana, save_both
 
 PIXEL = "Open Mincho Mono Pixel.ttf"
 UMING = "derivedFrom/uming/uming.ttc"
@@ -32,7 +32,6 @@ SX, SY = 2.0, 2.2      # 1024 -> 2048 em; 10% taller, to follow the 20-22 px bit
 BOLDER = 20            # widen vertical strokes only: thin horizontals stay thin
 CAP, XH = 1360, 924    # resulting cap height and x-height
 
-pixel = TTFont(PIXEL)
 um = TTFont(UMING, fontNumber=0)
 ugs, ucm = um.getGlyphSet(), um.getBestCmap()
 
@@ -267,7 +266,7 @@ def to_glyph(path):
 
 
 def main():
-    f = TTFont(PIXEL)
+    f = load_without_kana(PIXEL)
     glyf, hmtx = f["glyf"], f["hmtx"]
     S = specials()
     for u, name in f.getBestCmap().items():
@@ -295,7 +294,7 @@ def main():
         hmtx[n] = (CELL, getattr(g, "xMin", 0) if g.numberOfContours else 0)
 
     # Hint without the bitmaps, then bring the hinted outlines back.
-    h = TTFont(PIXEL)
+    h = load_without_kana(PIXEL)
     h["glyf"], h["hmtx"] = glyf, hmtx
     for t in ("EBDT", "EBLC", "gasp"):
         del h[t]
