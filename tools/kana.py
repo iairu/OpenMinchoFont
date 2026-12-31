@@ -31,6 +31,11 @@ WIDE = 2048                                     # two cells
 NOTICE = (" Kana added 2026-12-31 from UMing (outlines, 11-17 px), Ayu 18 (18-19 px) and "
           "Kappa 20 (20-22 px), so that Windows uses the pixel sizes.")
 
+LARGEST_DRAWN = 22      # larger bitmaps are added last, by build_large_pixels.py
+LARGE_NOTICE = (" Sizes above 22 px redrawn 2026-12-31 (version 1.005): outlines replaced by those of "
+                "the matching Open Mincho Mono style (AR PL UMing, modified), and bitmaps from 23 to "
+                "128 px drawn from them, so that a pixel is one screen pixel at every size.")
+
 
 def jis(u):
     a, b = chr(u).encode("euc_jp")
@@ -143,9 +148,25 @@ def add_kana(f):
             n.string = n.toUnicode() + NOTICE
 
 
+def drop_large_sizes(f):
+    """Take out what build_large_pixels.py adds; outlines are replaced by every builder."""
+    keep = [i for i, s in enumerate(f["EBLC"].strikes) if s.bitmapSizeTable.ppemY <= LARGEST_DRAWN]
+    if len(keep) == len(f["EBLC"].strikes):
+        return
+    f["EBDT"].strikeData = [f["EBDT"].strikeData[i] for i in keep]
+    f["EBLC"].strikes = [f["EBLC"].strikes[i] for i in keep]
+    for tag in ("fpgm", "prep", "cvt "):
+        if tag in f:
+            del f[tag]
+    for n in f["name"].names:
+        if n.nameID == 10:
+            n.string = n.toUnicode().replace(LARGE_NOTICE, "")
+
+
 def load_without_kana(path):
     """Open a font with the kana taken out again, to build other fonts from it."""
     f = TTFont(path, recalcTimestamp=False)
+    drop_large_sizes(f)
     names = {f.getBestCmap().get(u) for u in KANA} - {None}
     if not names:
         return f
