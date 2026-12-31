@@ -34,9 +34,7 @@ Both fonts at the same sizes. The original MS Mincho on the left shows `¥` for 
 
 ## Found a problem?
 
-If you notice any issues where Open Mincho doesn't properly adhere to your use-case inspired by the original Mincho font, please [open an issue](https://github.com/iairu/PatchedMincho/issues).
-
-Open Mincho is an independent font, not affiliated with or endorsed by Microsoft. Please don't attach MS Mincho font files, or characters copied from them, to issues.
+**If you notice any issues where Open Mincho doesn't properly adhere to your use-case inspired by the original Mincho font, please [open an issue](https://github.com/iairu/PatchedMincho/issues). This is an independent font, not affiliated with or endorsed by Microsoft. Please don't attach MS Mincho font files or characters copied from them.**
 
 ## What it is derived from
 
