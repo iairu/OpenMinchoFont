@@ -1,0 +1,36 @@
+name: Publish release
+
+# Runs only when started by hand: Actions > Publish release > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the fonts on the main branch
+        required: true
+        default: "3.000"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Package the fonts
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test -f ".github/release-notes/$VERSION.md"
+          tools/package_release.sh "$VERSION" "$RUNNER_TEMP/release"
+      - name: Create the release
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "$RUNNER_TEMP"/release/* \
+            --target "$(git rev-parse HEAD)" \
+            --title "Open Mincho Mono $VERSION" \
+            --notes-file ".github/release-notes/$VERSION.md"
